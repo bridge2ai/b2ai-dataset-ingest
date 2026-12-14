@@ -1,0 +1,99 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/vhi10
+name: voice_vhi10
+title: Bridge2AI-Voice Voice Handicap Index (questionnaire/vhi10.tsv)
+description: >-
+  The Voice Handicap Index-10 as the Bridge2AI-Voice release delivers it: one row per
+  participant session, one column per item, and the total the release computed. There is no
+  public LOINC or NCIT code for VHI-10 or its items, so each item is identified by its
+  project-local b2ai code, the slot_uri, as a documented stopgap. No item asserts a
+  phenotype.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+  HP: http://purl.obolibrary.org/obo/HP_
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+  - common.schema
+
+classes:
+
+  Vhi10Response:
+    description: >-
+      One VHI-10 response. Rows with the same participant and session are one response, and
+      a later answer replaces an earlier one.
+    annotations:
+      source_table: questionnaire/vhi10.tsv
+    unique_keys:
+      response:
+        unique_key_slots: [participant_id, session_id]
+    slots: [participant_id, session_id]
+    slot_usage:
+      session_id:
+        aliases: [vhi_session_id]
+    attributes:
+      voice_difficult_hear:
+        title: My voice makes it difficult for people to hear me
+        slot_uri: b2ai:vhi10.voice_difficult_hear
+        range: VhiFrequency
+      tough_to_understand:
+        title: People have difficulty understanding me in a noisy room
+        slot_uri: b2ai:vhi10.tough_to_understand
+        range: VhiFrequency
+      voice_restrict_social:
+        title: My voice difficulties restrict personal and social life
+        slot_uri: b2ai:vhi10.voice_restrict_social
+        range: VhiFrequency
+      left_out_convo:
+        title: I feel left out of conversations because of my voice
+        slot_uri: b2ai:vhi10.left_out_convo
+        range: VhiFrequency
+      voice_lose_income:
+        title: My voice problem causes me to lose income
+        slot_uri: b2ai:vhi10.voice_lose_income
+        range: VhiFrequency
+      strain_voice:
+        title: I feel as though I have to strain to produce voice
+        slot_uri: b2ai:vhi10.strain_voice
+        range: VhiFrequency
+        related_mappings: [HP:0001618]
+        comments:
+          - >-
+            HP:0001618 Dysphonia: manual curation, confidence 0.6. Effortful phonation; HPO
+            has no more specific term, and the rest of VHI-10 is psychosocial impact. Not
+            asserted from the answer.
+      voice_clarity:
+        title: The clarity of my voice is unpredictable
+        slot_uri: b2ai:vhi10.voice_clarity
+        range: VhiFrequency
+      voice_upsetting:
+        title: My voice problem upsets me
+        slot_uri: b2ai:vhi10.voice_upsetting
+        range: VhiFrequency
+      voice_handicapped:
+        title: My voice makes me feel handicapped
+        slot_uri: b2ai:vhi10.voice_handicapped
+        range: VhiFrequency
+      ask_whats_wrong_voice:
+        title: People ask, "What's wrong with your voice?"
+        slot_uri: b2ai:vhi10.ask_whats_wrong_voice
+        range: VhiFrequency
+      vhi_10_calc_score:
+        title: VHI-10 total
+        description: >-
+          The total the release computed: the sum of the 10 items, 0 to 40, higher meaning a
+          greater self-perceived voice handicap. Empty throughout the synthetic release.
+        slot_uri: b2ai:vhi10.total
+        range: integer
+
+enums:
+
+  VhiFrequency:
+    description: The VHI-10 answer scale, scored 0 (Never) to 4 (Always).
+    permissible_values:
+      Never: {}
+      Almost Never: {}
+      Sometimes: {}
+      Almost Always: {}
+      Always: {}

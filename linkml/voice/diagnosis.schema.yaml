@@ -1,0 +1,99 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/diagnosis
+name: voice_diagnosis
+title: Bridge2AI-Voice diagnoses (diagnosis/<condition>.tsv)
+description: >-
+  The release records diagnoses as files, one per condition: a participant listed in
+  diagnosis/parkinsons_disease.tsv has Parkinson disease. Being listed is the diagnosis. The
+  columns inside each file are mostly empty checkbox exports and are not read. control.tsv
+  lists the controls, who have none of the conditions.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+  MONDO: http://purl.obolibrary.org/obo/MONDO_
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+  - common.schema
+
+classes:
+
+  Diagnosis:
+    description: >-
+      A participant listed in one condition's file. Several rows of one participant in one
+      file are one listing.
+    annotations:
+      source_table: diagnosis/*.tsv
+      file_name_slot: condition
+    unique_keys:
+      listing:
+        unique_key_slots: [participant_id, condition]
+    slots: [participant_id, session_id]
+    attributes:
+      condition:
+        description: The file the participant is listed in, without .tsv.
+        range: VoiceCondition
+
+enums:
+
+  VoiceCondition:
+    description: >-
+      The conditions the release has a file for, with the MONDO disease each one is. A
+      condition without a meaning has no MONDO term chosen yet, and gives no disease.
+    permissible_values:
+      airway_stenosis:
+        comments:
+          - >-
+            No MONDO term: MONDO has tracheal stenosis but no airway or laryngeal stenosis,
+            and the condition is not specific to the trachea.
+      amyotrophic_lateral_sclerosis:
+        meaning: MONDO:0004976
+        title: amyotrophic lateral sclerosis
+      anxiety:
+        meaning: MONDO:0005618
+        title: anxiety disorder
+      benign_lesions:
+        comments: [No MONDO term chosen yet.]
+      bipolar_disorder:
+        meaning: MONDO:0004985
+        title: bipolar disorder
+      cognitive_impairment:
+        comments: [No MONDO term chosen yet.]
+      control:
+        description: Controls, who have none of the conditions. Not a disease.
+      copd_and_asthma:
+        comments: [No MONDO term chosen yet.]
+      depression:
+        meaning: MONDO:0002050
+        title: depressive disorder
+        comments: [The broad term on purpose; MONDO:0002009 is major depressive disorder.]
+      glottic_insufficiency:
+        comments: [No MONDO term chosen yet.]
+      huntingtons_disease:
+        meaning: MONDO:0007739
+        title: Huntington disease
+      laryngeal_cancer:
+        meaning: MONDO:0002352
+        title: larynx cancer
+        comments: [MONDO:0005051 is not laryngeal cancer.]
+      laryngeal_dystonia:
+        meaning: MONDO:0000485
+        title: spasmodic dystonia
+        comments:
+          - >-
+            The primary label is spasmodic dystonia; laryngeal dystonia and spasmodic dysphonia
+            are exact synonyms, and the definition is specific to the larynx.
+      laryngitis:
+        meaning: MONDO:0002647
+        title: laryngitis
+      muscle_tension_dysphonia:
+        comments: [No MONDO term chosen yet.]
+      parkinsons_disease:
+        meaning: MONDO:0005180
+        title: Parkinson disease
+      precancerous_lesions:
+        comments: [No MONDO term chosen yet.]
+      unexplained_chronic_cough:
+        comments: [No MONDO term chosen yet.]
+      unilateral_vocal_fold_paralysis:
+        comments: [No MONDO term chosen yet.]

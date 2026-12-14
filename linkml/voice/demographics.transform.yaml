@@ -1,0 +1,51 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/demographics/transform
+title: Demographics, written as the phenopacket's subject
+description: >-
+  Read top to bottom. (1) Recode each sex column to a GA4GH Sex and the age to an ISO 8601
+  duration. (2) Write the phenopacket's subject: sex_at_birth where it gives a sex, else
+  sex_assigned_at_birth; the age as the time at last encounter. Every subject is Homo
+  sapiens.
+source_schema: {name: voice_demographics, source_file: demographics.schema.yaml}
+target_schema: {name: phenopackets}   # GA4GH Phenopacket v2 in LinkML (linkml-phenopackets)
+
+class_derivations:
+
+  # 1. Each answer recoded. An answer that is not a sex ("Prefer not to answer") is
+  #    UNKNOWN_SEX; one the table does not list is dropped. An age that is not a number is
+  #    dropped.
+  - Person:
+      populated_from: Demographics
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        sex_at_birth:
+          populated_from: sex_at_birth
+          value_mappings: &sex
+            Female: FEMALE
+            female: FEMALE
+            Male: MALE
+            male: MALE
+            Intersex: OTHER_SEX
+            intersex: OTHER_SEX
+            Unknown: UNKNOWN_SEX
+            unknown: UNKNOWN_SEX
+            Prefer not to answer: UNKNOWN_SEX
+            noAnswer: UNKNOWN_SEX
+        sex_assigned_at_birth:
+          populated_from: sex_assigned_at_birth
+          value_mappings: *sex
+        age:
+          expr: "'P' + str(int(float(age))) + 'Y' if is_numeric(age) else None"
+
+  # 2. The subject.
+  - Phenopacket:
+      populated_from: Person
+      slot_derivations:
+        id:
+          populated_from: participant_id
+        subject:
+          expr: >-
+            {'id': participant_id,
+             'taxonomy': {'id': 'NCBITaxon:9606', 'label': 'Homo sapiens'},
+             'sex': coalesce(sex_at_birth, sex_assigned_at_birth),
+             'timeAtLastEncounter': {'age': {'iso8601duration': age}} if age else None}

@@ -58,6 +58,12 @@ classes:
       item:
         description: The item's column name.
       score:
+        description: The answer's place on the item's scale.
+        range: float
+      number:
+        description: >-
+          For an item the release records as a number rather than as an answer on a scale
+          (VHI-10's precomputed total): that number. Written where there is no score.
         range: float
       assay:
         description: What the item measures, e.g. its LOINC question.

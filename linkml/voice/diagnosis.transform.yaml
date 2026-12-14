@@ -1,0 +1,42 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/diagnosis/transform
+title: A diagnosis listing, written as a phenopacket disease
+description: >-
+  Each listing becomes a disease in the participant's phenopacket: the MONDO term of the
+  file's condition, at the session the listing gives, if it gives one (the real release's
+  diagnosis files have no session). A control, or a condition with no MONDO term yet, gives
+  no disease, but the participant still gets a phenopacket.
+source_schema: {name: voice_diagnosis, source_file: diagnosis.schema.yaml}
+target_schema: {name: phenopackets}   # GA4GH Phenopacket v2 in LinkML (linkml-phenopackets)
+
+class_derivations:
+
+  - Phenopacket:
+      populated_from: Diagnosis
+      slot_derivations:
+        id:
+          populated_from: participant_id
+        subject:
+          expr: "{'id': participant_id, 'taxonomy': {'id': 'NCBITaxon:9606', 'label': 'Homo sapiens'}}"
+        diseases:
+          class_derivations:
+            - Disease:
+                required_slots: [term]
+                slot_derivations:
+                  # The meanings of the VoiceCondition enum in diagnosis.schema.yaml.
+                  term:
+                    populated_from: condition
+                    value_mappings:
+                      amyotrophic_lateral_sclerosis: {value: {id: "MONDO:0004976", label: amyotrophic lateral sclerosis}}
+                      anxiety:                       {value: {id: "MONDO:0005618", label: anxiety disorder}}
+                      bipolar_disorder:              {value: {id: "MONDO:0004985", label: bipolar disorder}}
+                      depression:                    {value: {id: "MONDO:0002050", label: depressive disorder}}
+                      huntingtons_disease:           {value: {id: "MONDO:0007739", label: Huntington disease}}
+                      laryngeal_cancer:              {value: {id: "MONDO:0002352", label: larynx cancer}}
+                      laryngeal_dystonia:            {value: {id: "MONDO:0000485", label: spasmodic dystonia}}
+                      laryngitis:                    {value: {id: "MONDO:0002647", label: laryngitis}}
+                      parkinsons_disease:            {value: {id: "MONDO:0005180", label: Parkinson disease}}
+                  onset:
+                    populated_from: session_id
+                    value_mappings:
+                      ses-baseline: {value: {ontologyClass: {id: "NCIT:C25213", label: Baseline}}}
+                      ses-followup: {value: {ontologyClass: {id: "NCIT:C16033", label: Follow-Up}}}

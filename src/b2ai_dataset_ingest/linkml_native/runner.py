@@ -248,6 +248,7 @@ def _phenopacket_schema() -> Any:
 class _Spec:
     name: str
     transformer: Any
+    derivations: list[Any]
     target: Any
     local_classes: frozenset[str]
 
@@ -266,17 +267,18 @@ def _load_spec(spec: Path) -> _Spec:
     transformer = ObjectTransformer(unrestricted_eval=False)
     transformer.source_schemaview = source
     transformer.target_schemaview = target
-    safety.boundary(
-        lambda: transformer.create_transformer_specification(yaml.safe_load(spec.read_text())),
-        spec.name,
-        None,
-    )
-    return _Spec(spec.name, transformer, target, frozenset(source.all_classes()))
+    def load() -> list[Any]:
+        transformer.create_transformer_specification(yaml.safe_load(spec.read_text()))
+        # Normalising the spec compiles its expressions: inside the boundary too.
+        return list(transformer.derived_specification.class_derivations)
+
+    derivations = safety.boundary(load, spec.name, None)
+    return _Spec(spec.name, transformer, derivations, target, frozenset(source.all_classes()))
 
 
 def _apply(spec: _Spec, pool: dict[str, list[dict]]) -> None:
     """Run every class derivation of ``spec``, in order, over the records in ``pool``."""
-    for derivation in spec.transformer.derived_specification.class_derivations:
+    for derivation in spec.derivations:
         records = pool.get(derivation.populated_from) or []
         produced = []
         for record in records:

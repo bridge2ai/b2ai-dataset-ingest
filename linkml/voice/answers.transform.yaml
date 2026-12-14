@@ -28,9 +28,9 @@ class_derivations:
         subject:
           expr: "{'id': participant_id, 'taxonomy': {'id': 'NCBITaxon:9606', 'label': 'Homo sapiens'}}"
 
-        # Every answer on the item's scale is a measurement: the score, as a unitless UCUM
-        # quantity, at the session it was given in. An answer off the scale has no score and
-        # writes nothing.
+        # Every answer on the item's scale is a measurement: the score (or, for an item that
+        # is a number, the number), as a unitless UCUM quantity, at the session it was given
+        # in. An answer off the scale has no score and writes nothing.
         measurements:
           class_derivations:
             - Measurement:
@@ -39,7 +39,12 @@ class_derivations:
                   assay:
                     populated_from: assay
                   value:
-                    expr: "{'quantity': {'value': score, 'unit': {'id': 'UCUM:' + '{score}', 'label': 'score'}}} if score is not None else None"
+                    # (In parentheses: a folded YAML line keeps the newlines of the lines
+                    # indented under it, and an expression may only break inside brackets.)
+                    expr: >-
+                      ({'quantity': {'value': coalesce(score, number),
+                                     'unit': {'id': 'UCUM:' + '{score}', 'label': 'score'}}}
+                       if coalesce(score, number) is not None else None)
                   timeObserved:
                     populated_from: session_id
                     value_mappings:

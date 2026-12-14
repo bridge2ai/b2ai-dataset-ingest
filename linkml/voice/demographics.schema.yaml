@@ -1,0 +1,74 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/demographics
+name: voice_demographics
+title: Bridge2AI-Voice demographics (demographics/demographics.tsv)
+description: >-
+  The demographics table as the Bridge2AI-Voice release delivers it. It is wide (about 150
+  columns) and sparse; only the columns that describe the participant in a phenopacket are
+  declared here, and the others are not read. gender_identity is left out on purpose: there
+  is no agreed ontology coding for it yet.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+  - common.schema
+
+classes:
+
+  Demographics:
+    description: >-
+      One participant's demographics. The table is not keyed by session: every row of a
+      participant is merged into one record, a later non-blank answer replacing an earlier
+      one.
+    annotations:
+      source_table: demographics/demographics.tsv
+    unique_keys:
+      participant:
+        unique_key_slots: [participant_id]
+    slots: [participant_id]
+    attributes:
+      age:
+        title: Age
+        description: Age in years, as a number ("63" or "54.0").
+      sex_assigned_at_birth:
+        title: What was your sex assigned at birth?
+        range: SexAtBirth
+        description: >-
+          Sparse in the real release (84 of 916 rows) and the only sex column the synthetic
+          release has. Where sex_at_birth is also filled the two agree, except where this one
+          holds a later "Prefer not to answer".
+      sex_at_birth:
+        range: SexAtBirth
+        description: >-
+          Filled in 908 of 916 rows of the real release, and absent from the synthetic one.
+          Where it is filled, it is the participant's sex.
+
+  Person:
+    description: >-
+      A participant's demographics recoded for a phenopacket: each sex column as a GA4GH Sex,
+      and age as an ISO 8601 duration.
+    slots: [participant_id]
+    attributes:
+      sex_at_birth: {}
+      sex_assigned_at_birth: {}
+      age: {}
+
+enums:
+
+  SexAtBirth:
+    description: >-
+      The release's answers for sex at birth: the data dictionary's labels, and its codes,
+      which some exports carry instead.
+    permissible_values:
+      Female: {}
+      Male: {}
+      Intersex: {}
+      Unknown: {}
+      Prefer not to answer: {}
+      female: {}
+      male: {}
+      intersex: {}
+      unknown: {}
+      noAnswer: {}
