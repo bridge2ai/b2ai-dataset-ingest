@@ -27,6 +27,14 @@ slots:
 
 classes:
 
+  QuestionnaireResponse:
+    description: >-
+      One administered questionnaire, answered or not: every questionnaire's response class
+      is one. Its participant gets a phenopacket even when every answer is blank, because a
+      row is the only record that the questionnaire was offered.
+    abstract: true
+    slots: [participant_id, session_id]
+
   Answers:
     description: One questionnaire row reshaped into one record per answered item.
     attributes:

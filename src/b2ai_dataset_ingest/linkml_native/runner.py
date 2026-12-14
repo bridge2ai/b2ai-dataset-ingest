@@ -20,7 +20,8 @@ phenopacket pieces. This module knows nothing about any table. It does only what
   rows are not merged, because merging would blend different visits.
 * **Chain the derivations.** Each class derivation runs, in the order written, on the records
   of the class it is ``populated_from``, including records nested inside what an earlier one
-  made (linkml-map runs one derivation on one object).
+  made (linkml-map runs one derivation on one object). A table's rows are records of its
+  class and of every ancestor (``is_a``), so a shared spec can derive from a common parent.
 * **Join** the phenopacket pieces that share an ``id``: lists are concatenated, objects merged
   field by field. Then add ``metaData`` with a ``Resource`` for exactly the CURIE prefixes the
   packet uses, from ``linkml/metadata.yaml``.
@@ -307,6 +308,8 @@ def _apply(spec: _Spec, pool: dict[str, list[dict]]) -> None:
 
 def run(dataset_dir: Path, phenotype_dir: Path, report: RunReport | None = None) -> list[dict]:
     """Every table of the dataset through its spec(s); one joined packet dict per id."""
+    from linkml_runtime.utils.schemaview import SchemaView
+
     report = report if report is not None else RunReport()
     tables, shared = discover(dataset_dir)
     pieces: list[dict] = []
@@ -314,7 +317,10 @@ def run(dataset_dir: Path, phenotype_dir: Path, report: RunReport | None = None)
         records = read_table(table, Path(phenotype_dir), report)
         if not records:
             continue
-        pool: dict[str, list[dict]] = {table.row_class: records}
+        # A record is an instance of its class's ancestors too, so a shared spec can derive
+        # from a common parent (QuestionnaireResponse) of every table that has one.
+        ancestors = SchemaView(str(table.schema)).class_ancestors(table.row_class)
+        pool: dict[str, list[dict]] = {name: records for name in ancestors}
         for spec in (table.spec, *shared):
             _apply(_load_spec(spec), pool)
         pieces.extend(pool.get(PACKET_CLASS, []))

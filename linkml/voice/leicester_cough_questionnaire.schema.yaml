@@ -31,7 +31,7 @@ classes:
     unique_keys:
       response:
         unique_key_slots: [participant_id, session_id]
-    slots: [participant_id, session_id]
+    is_a: QuestionnaireResponse
     slot_usage:
       session_id:
         aliases: [leicester_cough_session_id]

@@ -1,11 +1,12 @@
 id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/answers/transform
 title: A scored questionnaire answer, written into the participant's phenopacket
 description: >-
-  Shared by every questionnaire. A questionnaire's own spec says what its answers mean and
-  writes each as a ScoredAnswer (common.schema.yaml). This spec writes each ScoredAnswer as a
-  phenopacket measurement and, when the answer asserted a phenotype, a phenotypic feature
-  citing the item as self-reported evidence. Pieces with the same participant id are joined
-  into one phenopacket.
+  Shared by every questionnaire. Every administered questionnaire gives its participant a
+  phenopacket. A questionnaire's own spec says what its answers mean and writes each as a
+  ScoredAnswer (common.schema.yaml); this spec writes each ScoredAnswer as a phenopacket
+  measurement and, when the answer asserted a phenotype, a phenotypic feature citing the item
+  as self-reported evidence. Pieces with the same participant id are joined into one
+  phenopacket.
 source_schema: {name: voice_common, source_file: common.schema.yaml}
 target_schema: {name: phenopackets}   # GA4GH Phenopacket v2 in LinkML (linkml-phenopackets)
 
@@ -19,6 +20,16 @@ class_derivations:
           populated_from: id
         label:
           populated_from: label
+
+  # A row means the questionnaire was administered, answered or not: its participant gets a
+  # phenopacket even when every answer is blank.
+  - Phenopacket:
+      populated_from: QuestionnaireResponse
+      slot_derivations:
+        id:
+          populated_from: participant_id
+        subject:
+          expr: "{'id': participant_id, 'taxonomy': {'id': 'NCBITaxon:9606', 'label': 'Homo sapiens'}}"
 
   - Phenopacket:
       populated_from: ScoredAnswer

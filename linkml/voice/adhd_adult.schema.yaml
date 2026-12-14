@@ -29,7 +29,7 @@ classes:
     unique_keys:
       response:
         unique_key_slots: [participant_id, session_id]
-    slots: [participant_id, session_id]
+    is_a: QuestionnaireResponse
     slot_usage:
       session_id:
         aliases: [adhd_session_id]

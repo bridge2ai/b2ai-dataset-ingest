@@ -8,7 +8,9 @@ the same. Compared per participant, on:
   synthetic release lacks: a second session, a VHI-10 total, both sex columns filled;
 * that fixture with the session columns renamed as the real release names them
   (phq_9_session_id, vhi_session_id) and none in the diagnosis file, as in the real release;
-* that fixture with no session columns at all, where neither pipeline may merge rows.
+* that fixture with no session columns at all, where neither pipeline may merge rows;
+* that fixture plus a participant whose only row is a questionnaire with every answer blank,
+  who still gets a packet: a row means the questionnaire was administered.
 
 Needs the ``linkml`` extra; skipped without it.
 """
@@ -79,6 +81,21 @@ def _rewrite(source: Path, dest: Path, renames: dict[str, dict[str, str | None]]
     return dest
 
 
+def _blank_row(source: Path, dest: Path) -> Path:
+    """The fixture plus a participant whose only row is a PHQ-9 row with every answer blank:
+    a row means administered, so production gives them a packet."""
+    shutil.copytree(source, dest)
+    phq9 = dest / "questionnaire" / "phq9.tsv"
+    with open(phq9, newline="") as handle:
+        header = next(csv.reader(handle, delimiter="\t"))
+    fill = {"participant_id": "ms-0002", "session_id": "ses-baseline"}
+    with open(phq9, "a", newline="") as handle:
+        csv.writer(handle, delimiter="\t", lineterminator="\n").writerow(
+            [fill.get(column, "") for column in header]
+        )
+    return dest
+
+
 def production(phenotype_dir: Path) -> dict[str, dict]:
     source = VoiceSource(root=phenotype_dir, config_dir=CONFIG, questionnaires=QUESTIONNAIRES)
     emitter = PhenopacketEmitter()
@@ -103,7 +120,8 @@ def _comparable(section: str, value):
 
 
 @pytest.fixture(
-    scope="module", params=["synthetic", "multisession", "real-headers", "no-session"]
+    scope="module",
+    params=["synthetic", "multisession", "real-headers", "no-session", "blank-row"],
 )
 def both(request, tmp_path_factory) -> tuple[dict[str, dict], dict[str, dict]]:
     if request.param == "synthetic":
@@ -112,6 +130,8 @@ def both(request, tmp_path_factory) -> tuple[dict[str, dict], dict[str, dict]]:
         tree = SYNTHETIC
     elif request.param == "multisession":
         tree = MULTISESSION
+    elif request.param == "blank-row":
+        tree = _blank_row(MULTISESSION, tmp_path_factory.mktemp(request.param) / "tree")
     else:
         renames = REAL_HEADERS if request.param == "real-headers" else NO_SESSION
         tree = _rewrite(MULTISESSION, tmp_path_factory.mktemp(request.param) / "tree", renames)
