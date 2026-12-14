@@ -1,0 +1,141 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/leicester_cough_questionnaire
+name: voice_leicester_cough_questionnaire
+title: Leicester Cough Questionnaire (questionnaire/leicester_cough_questionnaire.tsv)
+description: >-
+  The Leicester Cough Questionnaire (LCQ), 19 items, as the Bridge2AI-Voice release delivers
+  it: one row per participant session, one column per item. Answers are string codes with no
+  number of their own, so each is scored by its position in the scale, 0 (None of the time) to
+  6 (All of the time). That is not the LCQ's own score, which runs 1 to 7 with higher meaning
+  better, and the items are worded both ways: All of the time is worse for a symptom item
+  (lcq_sputum_phlegm) but better for a well-being item (lcq_energy). Read an item's wording
+  before gating on it. No public code was verified for the instrument or its items, so each
+  item is identified by its project-local b2ai code, the slot_uri, as a documented stopgap.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+  HP: http://purl.obolibrary.org/obo/HP_
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+  - common.schema
+
+classes:
+
+  LeicesterCoughResponse:
+    description: >-
+      One Leicester Cough Questionnaire response. Rows with the same participant and
+      session are one response, and a later answer replaces an earlier one.
+    annotations:
+      source_table: questionnaire/leicester_cough_questionnaire.tsv
+    unique_keys:
+      response:
+        unique_key_slots: [participant_id, session_id]
+    slots: [participant_id, session_id]
+    slot_usage:
+      session_id:
+        aliases: [leicester_cough_session_id]
+    attributes:
+      lcq_anxious:
+        title: "In the last 2 weeks, my cough has made me feel anxious"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_anxious
+        range: LcqFrequency
+      lcq_bout:
+        title: "In the last 2 weeks, how many times a day have you had a coughing bout?"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_bout
+        range: LcqFrequency
+        broad_mappings: [HP:0012735]
+        comments:
+          - >-
+            HP:0012735 Cough: manual curation, confidence 0.8.
+      lcq_chest_stomach_pains:
+        title: "In the last 2 weeks, have you had chest or stomach pains as a result of your cough?"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_chest_stomach_pains
+        range: LcqFrequency
+      lcq_embarrassed:
+        title: "How often during the last 2 weeks have you felt embarrassed by your coughing?"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_embarrassed
+        range: LcqFrequency
+      lcq_energy:
+        title: "In the last 2 weeks, have you had a lot of energy?"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_energy
+        range: LcqFrequency
+      lcq_exposure_paint:
+        title: "In the last 2 weeks, exposure to paint or fumes has made me cough"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_exposure_paint
+        range: LcqFrequency
+      lcq_fed_up:
+        title: "In the last 2 weeks, my cough has made me feel fed up"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_fed_up
+        range: LcqFrequency
+      lcq_felt_in_control:
+        title: "In the last 2 weeks, have you felt in control of your cough?"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_felt_in_control
+        range: LcqFrequency
+      lcq_frustrated:
+        title: "In the last 2 weeks, my cough has made me feel frustrated"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_frustrated
+        range: LcqFrequency
+      lcq_hoarse_voice:
+        title: "In the last 2 weeks, have you suffered from a hoarse voice as a result of your cough?"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_hoarse_voice
+        range: LcqFrequency
+        exact_mappings: [HP:0001609]
+        comments:
+          - >-
+            HP:0001609 Hoarse voice: manual curation, confidence 0.95.
+      lcq_interfere_job:
+        title: "In the last 2 weeks, my cough has interfered with my job or other daily tasks"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_interfere_job
+        range: LcqFrequency
+      lcq_interfere_life:
+        title: "In the last 2 weeks, I felt that my cough interfered with the overall enjoyment of my life"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_interfere_life
+        range: LcqFrequency
+      lcq_interrupt_conversation:
+        title: "In the last 2 weeks, my cough has interrupted conversation or telephone calls"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_interrupt_conversation
+        range: LcqFrequency
+      lcq_other_people:
+        title: "In the last 2 weeks, have you been concerned that other people think something is wrong with you, because of your cough?"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_other_people
+        range: LcqFrequency
+      lcq_partner:
+        title: "In the last 2 weeks, I feel that my cough has annoyed my partner, family, or friends"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_partner
+        range: LcqFrequency
+      lcq_serious_illness:
+        title: "In the last 2 weeks, have you worried that your cough may indicate serious illness?"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_serious_illness
+        range: LcqFrequency
+      lcq_sleep:
+        title: "In the last 2 weeks, has your cough disturbed your sleep?"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_sleep
+        range: LcqFrequency
+      lcq_sputum_phlegm:
+        title: "In the last 2 weeks, have you been bothered by sputum (phlegm) production when you cough?"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_sputum_phlegm
+        range: LcqFrequency
+        exact_mappings: [HP:0031245]
+        comments:
+          - >-
+            HP:0031245 Productive cough: manual curation, confidence 0.95.
+      lcq_tired:
+        title: "In the last 2 weeks, have you been tired because of your cough?"
+        slot_uri: b2ai:leicester_cough_questionnaire.lcq_tired
+        range: LcqFrequency
+
+enums:
+
+  LcqFrequency:
+    description: >-
+      The LCQ answer scale as positions: scored 0 (None of the time) to 6 (All of the
+      time).
+    permissible_values:
+      None of the time: {}
+      Hardly any of the time: {}
+      A little of the time: {}
+      Some of the time: {}
+      A good bit of the time: {}
+      Most of the time: {}
+      All of the time: {}

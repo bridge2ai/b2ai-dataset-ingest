@@ -1,0 +1,142 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/adhd_adult
+name: voice_adhd_adult
+title: Adult ADHD Self-Report Scale (questionnaire/adhd_adult.tsv)
+description: >-
+  The Adult ADHD Self-Report Scale (ASRS v1.1), 18 items, as the Bridge2AI-Voice release
+  delivers it: one row per participant session, one column per item. Answers are string codes
+  (never .. veryOften) with no number of their own, so each is scored by its position in the
+  scale, 0 to 4, the ASRS convention. No public code was verified for the instrument or its
+  items, so each item is identified by its project-local b2ai code, the slot_uri, as a
+  documented stopgap.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+  HP: http://purl.obolibrary.org/obo/HP_
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+  - common.schema
+
+classes:
+
+  AdhdAdultResponse:
+    description: >-
+      One ASRS response. Rows with the same participant and session are one response, and
+      a later answer replaces an earlier one.
+    annotations:
+      source_table: questionnaire/adhd_adult.tsv
+    unique_keys:
+      response:
+        unique_key_slots: [participant_id, session_id]
+    slots: [participant_id, session_id]
+    slot_usage:
+      session_id:
+        aliases: [adhd_session_id]
+    attributes:
+      avoidance:
+        title: "When you have a task that requires a lot of thought, how often do you avoid or delay getting started?"
+        slot_uri: b2ai:adhd_adult.avoidance
+        range: AsrsFrequency
+      careless:
+        title: "How often do you make careless mistakes when you have to work on a boring or difficult project?"
+        slot_uri: b2ai:adhd_adult.careless
+        range: AsrsFrequency
+      difficulty_attention:
+        title: "How often do you have difficulty keeping your attention when you are doing boring or repetitive work?"
+        slot_uri: b2ai:adhd_adult.difficulty_attention
+        range: AsrsFrequency
+        broad_mappings: [HP:0000736]
+        comments:
+          - >-
+            HP:0000736 Short attention span: manual curation, confidence 0.8. ASRS
+            inattention item; representative of the inattention construct
+            (careless/distracted/misplace/etc. redundant); the construct is
+            distractibility during boring/repetitive work, so Short attention span
+            rather than HP:0031987 Diminished ability to concentrate.
+      difficulty_concentrating:
+        title: "How often do you have difficulty concentrating on what people say to you, even when they are speaking to you directly?"
+        slot_uri: b2ai:adhd_adult.difficulty_concentrating
+        range: AsrsFrequency
+      difficulty_unwinding:
+        title: "How often do you have difficulty unwinding and relaxing when you have time to yourself?"
+        slot_uri: b2ai:adhd_adult.difficulty_unwinding
+        range: AsrsFrequency
+      difficulty_waiting:
+        title: "How often do you have difficulty waiting your turn in situations when turn taking is required?"
+        slot_uri: b2ai:adhd_adult.difficulty_waiting
+        range: AsrsFrequency
+      distracted:
+        title: "How often are you distracted by activity or noise around you?"
+        slot_uri: b2ai:adhd_adult.distracted
+        range: AsrsFrequency
+      fidget:
+        title: "How often do you fidget or squirm with your hands or feet when you have to sit down for a long time?"
+        slot_uri: b2ai:adhd_adult.fidget
+        range: AsrsFrequency
+      finish_other_sent:
+        title: "When you're in a conversation, how often do you find yourself finishing the sentences of the people you are talking to, before they can finish them themselves?"
+        slot_uri: b2ai:adhd_adult.finish_other_sent
+        range: AsrsFrequency
+      interrupt_others:
+        title: "How often do you interrupt others when they are busy?"
+        slot_uri: b2ai:adhd_adult.interrupt_others
+        range: AsrsFrequency
+        broad_mappings: [HP:0100710]
+        comments:
+          - >-
+            HP:0100710 Impulsivity: manual curation, confidence 0.8. ASRS
+            impulsivity item. Ungated on clinical review (2026-08-24): endorsing
+            this one behaviour, even at 'Often', does not establish Impulsivity -
+            the ASRS scores impulsivity over several items and interrupting has
+            non-impulsive causes.
+      misplace:
+        title: "How often do you misplace or have difficulty finding things at home or at work?"
+        slot_uri: b2ai:adhd_adult.misplace
+        range: AsrsFrequency
+      overly_active:
+        title: "How often do you feel overly active and compelled to do things, like you were driven by a motor?"
+        slot_uri: b2ai:adhd_adult.overly_active
+        range: AsrsFrequency
+        broad_mappings: [HP:0000752]
+        comments:
+          - >-
+            HP:0000752 Hyperactivity: manual curation, confidence 0.8. ASRS
+            hyperactivity item; representative of the hyperactivity construct
+            (fidget/restless/remain_seated redundant).
+      remain_seated:
+        title: "How often do you leave your seat in meetings or other situations in which you are expected to remain seated?"
+        slot_uri: b2ai:adhd_adult.remain_seated
+        range: AsrsFrequency
+      remembering_appt:
+        title: "How often do you have problems remembering appointments or obligations?"
+        slot_uri: b2ai:adhd_adult.remembering_appt
+        range: AsrsFrequency
+      restless:
+        title: "How often do you feel restless or fidgety?"
+        slot_uri: b2ai:adhd_adult.restless
+        range: AsrsFrequency
+      talking_too_much:
+        title: "How often do you find yourself talking too much when you are in social situations?"
+        slot_uri: b2ai:adhd_adult.talking_too_much
+        range: AsrsFrequency
+      things_in_order:
+        title: "How often do you have difficulty getting things in order when you have to do a task that requires organization?"
+        slot_uri: b2ai:adhd_adult.things_in_order
+        range: AsrsFrequency
+      wrapping_up:
+        title: "How often do you have trouble wrapping up the final details of a project, once the challenging parts have been done?"
+        slot_uri: b2ai:adhd_adult.wrapping_up
+        range: AsrsFrequency
+
+enums:
+
+  AsrsFrequency:
+    description: >-
+      The ASRS answer scale: how often, scored 0 (Never) to 4 (Very Often).
+    permissible_values:
+      Never: {}
+      Rarely: {}
+      Sometimes: {}
+      Often: {}
+      Very Often: {}

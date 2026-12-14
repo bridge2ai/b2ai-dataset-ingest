@@ -1,0 +1,146 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/custom_affect_scale
+name: voice_custom_affect_scale
+title: Bridge2AI-Voice custom affect scale (questionnaire/custom_affect_scale.tsv)
+description: >-
+  The Bridge2AI custom affect scale, 13 items, as the Bridge2AI-Voice release delivers it: one
+  row per participant session, one column per item. Each item is a single momentary rating
+  from 0 to 10, and the score is the rating itself. The items relate to HPO phenotypes, but a
+  momentary rating asserts none of them. No public code was verified for the instrument or its
+  items, so each item is identified by its project-local b2ai code, the slot_uri, as a
+  documented stopgap.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+  HP: http://purl.obolibrary.org/obo/HP_
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+  - common.schema
+
+classes:
+
+  CustomAffectScaleResponse:
+    description: >-
+      One custom affect scale response. Rows with the same participant and session are one
+      response, and a later answer replaces an earlier one.
+    annotations:
+      source_table: questionnaire/custom_affect_scale.tsv
+    unique_keys:
+      response:
+        unique_key_slots: [participant_id, session_id]
+    slots: [participant_id, session_id]
+    slot_usage:
+      session_id:
+        aliases: [custom_affect_scale_session_id]
+    attributes:
+      agitated:
+        title: "Agitated (restless, fidgety, pacing, cannot sit still)"
+        slot_uri: b2ai:custom_affect_scale.agitated
+        range: AffectRating
+        related_mappings: [HP:0000713]
+        comments:
+          - >-
+            HP:0000713 Agitation: manual curation, confidence 0.6. Momentary-state
+            affect rating (0-10); parenthetical adds restlessness (HP:0000711). Not
+            asserted from the answer.
+      concentrated:
+        title: "Concentrated (not distracted or inattentive)"
+        slot_uri: b2ai:custom_affect_scale.concentrated
+        range: AffectRating
+      desire_to_escape:
+        title: "Desire to escape (your thoughts and/or feelings)"
+        slot_uri: b2ai:custom_affect_scale.desire_to_escape
+        range: AffectRating
+      energetic:
+        title: "Energetic"
+        slot_uri: b2ai:custom_affect_scale.energetic
+        range: AffectRating
+      irritated:
+        title: "Irritated or angry (towards something or someone)"
+        slot_uri: b2ai:custom_affect_scale.irritated
+        range: AffectRating
+        related_mappings: [HP:0000737, HP:0031473]
+        comments:
+          - >-
+            HP:0000737 Irritability: manual curation, confidence 0.6.
+            Momentary-state affect rating (0-10); item conflates irritation and
+            anger; this mapping is the irritation sense. Not asserted from the
+            answer.
+          - >-
+            HP:0031473 Anger: manual curation, confidence 0.6. Momentary-state
+            affect rating (0-10); this mapping is the anger sense - '(towards
+            something or someone)' is the directedness in Anger's definition. Not
+            asserted from the answer.
+      joyful:
+        title: "Joyful"
+        slot_uri: b2ai:custom_affect_scale.joyful
+        range: AffectRating
+      lack_of_pleasure:
+        title: "Lack of pleasure (in things you tend to enjoy)"
+        slot_uri: b2ai:custom_affect_scale.lack_of_pleasure
+        range: AffectRating
+        related_mappings: [HP:0012154]
+        comments:
+          - >-
+            HP:0012154 Anhedonia: manual curation, confidence 0.6. Momentary-state
+            rating of lack of pleasure. Not asserted from the answer.
+      lonely:
+        title: "Lonely or isolated"
+        slot_uri: b2ai:custom_affect_scale.lonely
+        range: AffectRating
+      motivated:
+        title: "Motivated or interested"
+        slot_uri: b2ai:custom_affect_scale.motivated
+        range: AffectRating
+      relaxed:
+        title: "Relaxed or calm"
+        slot_uri: b2ai:custom_affect_scale.relaxed
+        range: AffectRating
+      sad_or_down:
+        title: "Sad or down"
+        slot_uri: b2ai:custom_affect_scale.sad_or_down
+        range: AffectRating
+        related_mappings: [HP:5200273]
+        comments:
+          - >-
+            HP:5200273 Pathological sadness: manual curation, confidence 0.6.
+            Momentary-state affect rating (0-10); a single rating does not establish
+            the excess in intensity/duration that makes sadness pathological. Not
+            asserted from the answer.
+      tired:
+        title: "Tired or fatigued"
+        slot_uri: b2ai:custom_affect_scale.tired
+        range: AffectRating
+        related_mappings: [HP:0012378]
+        comments:
+          - >-
+            HP:0012378 Fatigue: manual curation, confidence 0.6. Momentary-state
+            'tired or fatigued' rating. Not asserted from the answer.
+      worried:
+        title: "Worried or anxious"
+        slot_uri: b2ai:custom_affect_scale.worried
+        range: AffectRating
+        related_mappings: [HP:0000739]
+        comments:
+          - >-
+            HP:0000739 Anxiety: manual curation, confidence 0.6. Momentary-state
+            'worried or anxious' rating. Not asserted from the answer.
+
+enums:
+
+  AffectRating:
+    description: >-
+      A momentary rating from 0 to 10, scored as the rating itself.
+    permissible_values:
+      "0": {}
+      "1": {}
+      "2": {}
+      "3": {}
+      "4": {}
+      "5": {}
+      "6": {}
+      "7": {}
+      "8": {}
+      "9": {}
+      "10": {}

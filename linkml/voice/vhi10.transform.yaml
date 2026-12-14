@@ -50,11 +50,18 @@ class_derivations:
         score:
           populated_from: answer
           value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead. The codes are words, so the score is the position.
             Never: 0
             Almost Never: 1
             Sometimes: 2
             Almost Always: 3
             Always: 4
+            never: 0
+            almostNever: 1
+            sometimes: 2
+            almostAlways: 3
+            always: 4
         # The total is not an answer on the scale: it is the number the release computed.
         number:
           populated_from: item

@@ -1,0 +1,108 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/dyspnea_index
+name: voice_dyspnea_index
+title: Dyspnea Index (questionnaire/dyspnea_index.tsv)
+description: >-
+  The Dyspnea Index (DI), 10 items, as the Bridge2AI-Voice release delivers it: one row per
+  participant session, one column per item. Answers are string codes (never .. always) with no
+  number of their own, so each is scored by its position in the scale, 0 to 4, the DI
+  convention. No public code was verified for the instrument or its items, so each item is
+  identified by its project-local b2ai code, the slot_uri, as a documented stopgap.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+  HP: http://purl.obolibrary.org/obo/HP_
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+  - common.schema
+
+classes:
+
+  DyspneaIndexResponse:
+    description: >-
+      One Dyspnea Index response. Rows with the same participant and session are one
+      response, and a later answer replaces an earlier one.
+    annotations:
+      source_table: questionnaire/dyspnea_index.tsv
+    unique_keys:
+      response:
+        unique_key_slots: [participant_id, session_id]
+    slots: [participant_id, session_id]
+    slot_usage:
+      session_id:
+        aliases: [dyspnea_index_session_id]
+    attributes:
+      di_air_in:
+        title: "I have trouble getting air in"
+        slot_uri: b2ai:dyspnea_index.di_air_in
+        range: DyspneaIndexFrequency
+        broad_mappings: [HP:0002094]
+        comments:
+          - >-
+            HP:0002094 Dyspnea: manual curation, confidence 0.8.
+      di_breathing_stresses_me:
+        title: "My breathing problem makes me feel stressed"
+        slot_uri: b2ai:dyspnea_index.di_breathing_stresses_me
+        range: DyspneaIndexFrequency
+      di_breathing_worse_stress:
+        title: "My breathing gets worse with stress"
+        slot_uri: b2ai:dyspnea_index.di_breathing_worse_stress
+        range: DyspneaIndexFrequency
+      di_effort_breathe:
+        title: "It takes more effort to breathe than it used to"
+        slot_uri: b2ai:dyspnea_index.di_effort_breathe
+        range: DyspneaIndexFrequency
+        broad_mappings: [HP:0002094]
+        comments:
+          - >-
+            HP:0002094 Dyspnea: manual curation, confidence 0.8.
+      di_exercise:
+        title: "My shortness of breath gets worse with exercise or physical activity"
+        slot_uri: b2ai:dyspnea_index.di_exercise
+        range: DyspneaIndexFrequency
+        exact_mappings: [HP:0002875]
+        comments:
+          - >-
+            HP:0002875 Exertional dyspnea: manual curation, confidence 0.95.
+      di_restrict_personal_social_life:
+        title: "My breathing problem causes me to restrict my personal and social life"
+        slot_uri: b2ai:dyspnea_index.di_restrict_personal_social_life
+        range: DyspneaIndexFrequency
+      di_sound_breathing_in:
+        title: "I make sound/noise breathing in"
+        slot_uri: b2ai:dyspnea_index.di_sound_breathing_in
+        range: DyspneaIndexFrequency
+        exact_mappings: [HP:0010307]
+        comments:
+          - >-
+            HP:0010307 Stridor: manual curation, confidence 0.95. HPO lists 'Noisy
+            breathing' as an exact synonym of Stridor.
+      di_strain:
+        title: "I have to strain to breathe"
+        slot_uri: b2ai:dyspnea_index.di_strain
+        range: DyspneaIndexFrequency
+        broad_mappings: [HP:0002094]
+        comments:
+          - >-
+            HP:0002094 Dyspnea: manual curation, confidence 0.8.
+      di_tightness_throat:
+        title: "I feel tightness in my throat when I am having my breathing problem"
+        slot_uri: b2ai:dyspnea_index.di_tightness_throat
+        range: DyspneaIndexFrequency
+      di_weather_changes:
+        title: "Changes in the weather affect my breathing problem"
+        slot_uri: b2ai:dyspnea_index.di_weather_changes
+        range: DyspneaIndexFrequency
+
+enums:
+
+  DyspneaIndexFrequency:
+    description: >-
+      The Dyspnea Index answer scale: how often, scored 0 (Never) to 4 (Always).
+    permissible_values:
+      Never: {}
+      Almost never: {}
+      Sometimes: {}
+      Almost always: {}
+      Always: {}

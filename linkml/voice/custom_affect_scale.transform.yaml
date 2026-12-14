@@ -1,0 +1,96 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/custom_affect_scale/transform
+title: What a custom affect scale answer means
+description: >-
+  Read top to bottom. (1) Reshape each custom affect scale response into one record per
+  answered item. (2) Give each answer its meaning: its score and the b2ai code of its item.
+  answers.transform.yaml then writes each scored answer into the participant's phenopacket. No
+  item asserts a phenotype.
+source_schema: {name: voice_custom_affect_scale, source_file: custom_affect_scale.schema.yaml}
+target_schema: {name: voice_common, source_file: common.schema.yaml}
+
+class_derivations:
+
+  # 1. One record per answered item.
+  - Answers:
+      populated_from: CustomAffectScaleResponse
+      slot_derivations:
+        answers:
+          populated_from: participant_id   # needed to load; the pivot is what runs
+          pivot_operation:
+            direction: MELT
+            id_slots: [participant_id, session_id]
+            variable_slot: item
+            value_slot: answer
+            source_slots:
+              - agitated
+              - concentrated
+              - desire_to_escape
+              - energetic
+              - irritated
+              - joyful
+              - lack_of_pleasure
+              - lonely
+              - motivated
+              - relaxed
+              - sad_or_down
+              - tired
+              - worried
+
+  # 2. What each answer means.
+  - ScoredAnswer:
+      populated_from: Answer
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'custom_affect_scale'"
+        item:
+          populated_from: item
+
+        score:
+          populated_from: answer
+          value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead (a number also as a decimal, 1.0).
+            "0": 0
+            "1": 1
+            "2": 2
+            "3": 3
+            "4": 4
+            "5": 5
+            "6": 6
+            "7": 7
+            "8": 8
+            "9": 9
+            "10": 10
+            "0.0": 0
+            "1.0": 1
+            "2.0": 2
+            "3.0": 3
+            "4.0": 4
+            "5.0": 5
+            "6.0": 6
+            "7.0": 7
+            "8.0": 8
+            "9.0": 9
+            "10.0": 10
+
+        # No public code was verified for these items: project-local b2ai codes.
+        assay:
+          populated_from: item
+          value_mappings:
+            agitated:         {value: {id: "b2ai:custom_affect_scale.agitated", label: "Agitated (restless, fidgety, pacing, cannot sit still)"}}
+            concentrated:     {value: {id: "b2ai:custom_affect_scale.concentrated", label: "Concentrated (not distracted or inattentive)"}}
+            desire_to_escape: {value: {id: "b2ai:custom_affect_scale.desire_to_escape", label: "Desire to escape (your thoughts and/or feelings)"}}
+            energetic:        {value: {id: "b2ai:custom_affect_scale.energetic", label: "Energetic"}}
+            irritated:        {value: {id: "b2ai:custom_affect_scale.irritated", label: "Irritated or angry (towards something or someone)"}}
+            joyful:           {value: {id: "b2ai:custom_affect_scale.joyful", label: "Joyful"}}
+            lack_of_pleasure: {value: {id: "b2ai:custom_affect_scale.lack_of_pleasure", label: "Lack of pleasure (in things you tend to enjoy)"}}
+            lonely:           {value: {id: "b2ai:custom_affect_scale.lonely", label: "Lonely or isolated"}}
+            motivated:        {value: {id: "b2ai:custom_affect_scale.motivated", label: "Motivated or interested"}}
+            relaxed:          {value: {id: "b2ai:custom_affect_scale.relaxed", label: "Relaxed or calm"}}
+            sad_or_down:      {value: {id: "b2ai:custom_affect_scale.sad_or_down", label: "Sad or down"}}
+            tired:            {value: {id: "b2ai:custom_affect_scale.tired", label: "Tired or fatigued"}}
+            worried:          {value: {id: "b2ai:custom_affect_scale.worried", label: "Worried or anxious"}}

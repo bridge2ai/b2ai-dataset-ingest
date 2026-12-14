@@ -1,0 +1,116 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/ptsd_adult/transform
+title: What a PTSD answer means
+description: >-
+  Read top to bottom. (1) Reshape each PTSD response into one record per answered item. (2)
+  Give each answer its meaning: its score, the b2ai code of its item, and the HPO phenotype it
+  asserts when the item's gate opens. answers.transform.yaml then writes each scored answer
+  into the participant's phenopacket.
+source_schema: {name: voice_ptsd_adult, source_file: ptsd_adult.schema.yaml}
+target_schema: {name: voice_common, source_file: common.schema.yaml}
+
+class_derivations:
+
+  # 1. One record per answered item.
+  - Answers:
+      populated_from: PtsdAdultResponse
+      slot_derivations:
+        answers:
+          populated_from: participant_id   # needed to load; the pivot is what runs
+          pivot_operation:
+            direction: MELT
+            id_slots: [participant_id, session_id]
+            variable_slot: item
+            value_slot: answer
+            source_slots:
+              - avoiding_reminders
+              - emotionally_upset
+              - feeling_jumpy
+              - flashbacks
+              - irritable
+              - losing_interest
+              - neg_emotional_state
+              - super_alert
+              - thinking_stressful_event
+
+  # 2. What each answer means.
+  - ScoredAnswer:
+      populated_from: Answer
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'ptsd_adult'"
+        item:
+          populated_from: item
+
+        score:
+          populated_from: answer
+          value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead (a number also as a decimal, 1.0).
+            "0=Not at all": 0
+            "1=A little bit": 1
+            "2=Moderately": 2
+            "3=Quite a bit": 3
+            "4=Extremely": 4
+            "0": 0
+            "0.0": 0
+            "1": 1
+            "1.0": 1
+            "2": 2
+            "2.0": 2
+            "3": 3
+            "3.0": 3
+            "4": 4
+            "4.0": 4
+
+        # No public code was verified for these items: project-local b2ai codes.
+        assay:
+          populated_from: item
+          value_mappings:
+            avoiding_reminders:       {value: {id: "b2ai:ptsd_adult.avoiding_reminders", label: "Trying to avoid thoughts, feelings, or physical sensations that reminded you of a stressful experience?"}}
+            emotionally_upset:        {value: {id: "b2ai:ptsd_adult.emotionally_upset", label: "Feeling very emotionally upset when something reminded you of a stressful experience?"}}
+            feeling_jumpy:            {value: {id: "b2ai:ptsd_adult.feeling_jumpy", label: "Feeling jumpy or easily startled when you hear an unexpected noise?"}}
+            flashbacks:               {value: {id: "b2ai:ptsd_adult.flashbacks", label: "Having \"flashbacks\", that is, you suddenly acted or felt as if a stressful experience from the past was happening all over again (for example, you reexperienced parts of a stressful experience by seeing, hearing, smelling, or physically feeling parts of the experience)?"}}
+            irritable:                {value: {id: "b2ai:ptsd_adult.irritable", label: "Being extremely irritable or angry to the point where you yelled at other people, got into fights, or destroyed things?"}}
+            losing_interest:          {value: {id: "b2ai:ptsd_adult.losing_interest", label: "Losing interest in activities you used to enjoy before having a stressful experience?"}}
+            neg_emotional_state:      {value: {id: "b2ai:ptsd_adult.neg_emotional_state", label: "Having a very negative emotional state (for example, you were experiencing lots of fear, anger, guilt, shame, or horror) after a stressful experience?"}}
+            super_alert:              {value: {id: "b2ai:ptsd_adult.super_alert", label: "Being \"super alert\", on guard, or constantly on the lookout for danger?"}}
+            thinking_stressful_event: {value: {id: "b2ai:ptsd_adult.thinking_stressful_event", label: "Thinking that a stressful event happened because you or someone else (who didn't directly harm you) did something wrong or didn't do everything possible to prevent it, or because of something about you?"}}
+
+        # The gates: the phenotype an answer asserts. Items not listed here assert nothing.
+        # 0-4 severity scale; >=2 (Moderately) is the conventional item-level endorsement bar.
+        phenotype:
+          populated_from: item
+          expression_mappings:
+            feeling_jumpy:   "{'id': 'HP:0002267', 'label': 'Exaggerated startle response'} if (slot('score') or 0) >= 2 else None"
+            super_alert:     "{'id': 'HP:5200231', 'label': 'Hypervigilance'} if (slot('score') or 0) >= 2 else None"
+            losing_interest: "{'id': 'HP:0012154', 'label': 'Anhedonia'} if (slot('score') or 0) >= 2 else None"
+
+        # Shown in the packet beside an asserted phenotype.
+        question:
+          populated_from: item
+          value_mappings:
+            feeling_jumpy:   "Feeling jumpy or easily startled when you hear an unexpected noise"
+            super_alert:     "Being 'super alert', on guard, or constantly on the lookout for danger"
+            losing_interest: "Losing interest in activities you used to enjoy before a stressful experience"
+        rationale:
+          populated_from: item
+          value_mappings:
+            feeling_jumpy: >-
+              Derived present from self-reported item
+              b2ai:ptsd_adult.feeling_jumpy (Feeling jumpy or easily startled when
+              you hear an unexpected noise) [skos:exactMatch HP:0002267
+              Exaggerated startle response] when answer >=2, confidence 0.9.
+            super_alert: >-
+              Derived present from self-reported item b2ai:ptsd_adult.super_alert
+              (Being 'super alert', on guard, or constantly on the lookout for
+              danger) [skos:exactMatch HP:5200231 Hypervigilance] when answer >=2,
+              confidence 0.9.
+            losing_interest: >-
+              Derived present from self-reported item
+              b2ai:ptsd_adult.losing_interest (Losing interest in activities you
+              used to enjoy before a stressful experience) [skos:broadMatch
+              HP:0012154 Anhedonia] when answer >=2, confidence 0.8.

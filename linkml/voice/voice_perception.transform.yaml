@@ -1,0 +1,70 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/voice_perception/transform
+title: What a voice perception answer means
+description: >-
+  Read top to bottom. (1) Reshape each voice perception response into one record per answered
+  item. (2) Give each answer its meaning: its score and the b2ai code of its item.
+  answers.transform.yaml then writes each scored answer into the participant's phenopacket. No
+  item asserts a phenotype.
+source_schema: {name: voice_voice_perception, source_file: voice_perception.schema.yaml}
+target_schema: {name: voice_common, source_file: common.schema.yaml}
+
+class_derivations:
+
+  # 1. One record per answered item.
+  - Answers:
+      populated_from: VoicePerceptionResponse
+      slot_derivations:
+        answers:
+          populated_from: participant_id   # needed to load; the pivot is what runs
+          pivot_operation:
+            direction: MELT
+            id_slots: [participant_id, session_id]
+            variable_slot: item
+            value_slot: answer
+            source_slots:
+              - voice_quality_perception
+
+  # 2. What each answer means.
+  - ScoredAnswer:
+      populated_from: Answer
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'voice_perception'"
+        item:
+          populated_from: item
+
+        score:
+          populated_from: answer
+          value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead (a number also as a decimal, 1.0).
+            "1": 1
+            "2": 2
+            "3": 3
+            "4": 4
+            "5": 5
+            "6": 6
+            "7": 7
+            "8": 8
+            "9": 9
+            "10": 10
+            "1.0": 1
+            "2.0": 2
+            "3.0": 3
+            "4.0": 4
+            "5.0": 5
+            "6.0": 6
+            "7.0": 7
+            "8.0": 8
+            "9.0": 9
+            "10.0": 10
+
+        # No public code was verified for these items: project-local b2ai codes.
+        assay:
+          populated_from: item
+          value_mappings:
+            voice_quality_perception: {value: {id: "b2ai:voice_perception.voice_quality_perception", label: "How would rate your voice quality today from 1-10?\n1 is the lowest quality and 10 is the best voice quality"}}

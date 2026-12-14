@@ -39,8 +39,9 @@ SYNTHETIC = (
 )
 MULTISESSION = REPO / "tests" / "data" / "multisession"
 
-#: The questionnaire tables linkml/voice covers so far; production is restricted to the same.
-QUESTIONNAIRES = {"phq9", "gad7_anxiety", "vhi10"}
+#: Which questionnaire tables production reads: None is every one it has a config for, the
+#: same eleven linkml/voice has a schema for.
+QUESTIONNAIRES = None
 #: The packet sections compared so far.
 SECTIONS = ("subject", "diseases", "measurements", "phenotypicFeatures")
 #: Compared as sets, not lists. Production orders one questionnaire's features by the rows of

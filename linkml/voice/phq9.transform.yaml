@@ -51,6 +51,8 @@ class_derivations:
         score:
           populated_from: answer
           value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead (a number also as a decimal, 1.0).
             Not at all: 0
             Several days: 1
             More than half the days: 2
@@ -59,6 +61,14 @@ class_derivations:
             Somewhat difficult: 1
             Very difficult: 2
             Extremely difficult: 3
+            "0": 0
+            "0.0": 0
+            "1": 1
+            "1.0": 1
+            "2": 2
+            "2.0": 2
+            "3": 3
+            "3.0": 3
 
         assay:
           populated_from: item
@@ -75,6 +85,7 @@ class_derivations:
             hard_to_work:        {value: {id: "LOINC:69722-7", label: How difficult have these problems made it to work / cope}}
 
         # The gates: the phenotype an answer asserts. Items not listed here assert nothing.
+        # >=1 is at least Several days.
         phenotype:
           populated_from: item
           expression_mappings:
