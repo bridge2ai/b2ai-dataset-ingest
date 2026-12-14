@@ -179,6 +179,21 @@ def test_something_was_compared(both):
     assert any(packet.get("measurements") for packet in ours.values())
 
 
+@pytest.mark.parametrize("age", ["nan", "NaN", "inf", "-inf", "1e400", "sixty", "63.9"])
+def test_an_age_that_is_not_a_finite_number_is_dropped(tmp_path, age):
+    """An age never fails the run: one that is not a finite number is left out, as production
+    leaves it out (production raises OverflowError on an infinite one, so there it is not
+    compared)."""
+    tree = _rewrite(MULTISESSION, tmp_path / "tree", {})
+    demographics = tree / "demographics" / "demographics.tsv"
+    demographics.write_text(demographics.read_text().replace("\t63\t", f"\t{age}\t"))
+    ours = linkml(tree)["ms-0001"]["subject"]
+    expected = {"age": {"iso8601duration": "P63Y"}} if age == "63.9" else None
+    assert ours.get("timeAtLastEncounter") == expected
+    if age not in ("inf", "-inf", "1e400"):
+        assert ours == production(tree)["ms-0001"]["subject"]
+
+
 def test_written_files_match_production(tmp_path):
     """The files themselves: same names, same packets, in an owner-only directory."""
     tree = SYNTHETIC if SYNTHETIC.is_dir() else MULTISESSION

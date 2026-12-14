@@ -11,8 +11,9 @@ target_schema: {name: phenopackets}   # GA4GH Phenopacket v2 in LinkML (linkml-p
 class_derivations:
 
   # 1. Each answer recoded. An answer that is not a sex ("Prefer not to answer") is
-  #    UNKNOWN_SEX; one the table does not list is dropped. An age that is not a number is
-  #    dropped.
+  #    UNKNOWN_SEX; one the table does not list is dropped. An age that is not a finite
+  #    number is dropped: is_numeric accepts "nan" and "inf", and x - x is 0 only for a
+  #    finite x.
   - Person:
       populated_from: Demographics
       slot_derivations:
@@ -35,7 +36,7 @@ class_derivations:
           populated_from: sex_assigned_at_birth
           value_mappings: *sex
         age:
-          expr: "'P' + str(int(float(age))) + 'Y' if is_numeric(age) else None"
+          expr: "'P' + str(int(float(age))) + 'Y' if is_numeric(age) and float(age) - float(age) == 0 else None"
 
   # 2. The subject.
   - Phenopacket:
