@@ -50,8 +50,8 @@ jobs:
       - name: Fetch the public synthetic Voice release
         run: bash scripts/fetch_synthetic_data.sh
 
-      - name: Parity with the production reader
-        run: uv run --extra linkml pytest tests/test_linkml_voice.py -q
+      - name: Parity with the production reader, and the PHI guard's canary tests
+        run: uv run --extra linkml pytest tests/test_linkml_voice.py tests/test_linkml_safety.py -q
 
   validate-mappings:
     # Enforces the B2AI -> HPO SSSOM guardrail: installs the `validation` extra (oaklib) so the
@@ -82,3 +82,8 @@ jobs:
 
       - name: Test the validator + negative controls
         run: uv run pytest tests/test_sssom_mappings.py -q
+
+      # The same guarantee for the codes the LinkML files carry (linkml/, docs/plans/0003),
+      # against the releases the step above fetched. Skips anywhere they are not cached.
+      - name: Check the ontology codes in the LinkML files
+        run: uv run pytest tests/test_linkml_codes.py -q

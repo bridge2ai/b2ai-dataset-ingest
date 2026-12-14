@@ -90,7 +90,7 @@ class RunReport:
             f"features derived:    {self.features}",
             f"tables read:         {len(self.tables_read)} ({', '.join(self.tables_read)})",
             f"rows read:           {self.rows_read}",
-            f"rows merged:         {self.rows_merged}",
+            f"rows merged into an earlier row with the same keys (every table): {self.rows_merged}",
         ]
         if self.tables_missing:
             out.append(f"tables missing:      {', '.join(self.tables_missing)}")
@@ -415,6 +415,11 @@ def to_message(packet: dict, metadata: dict[str, Any], report: RunReport | None 
             report.prefixes_without_resource.add(prefix)
     meta = {k: v for k, v in metadata.items() if k != "resources"}
     message.meta_data.CopyFrom(json_format.ParseDict({**meta, "resources": resources}, MetaData()))
+    if report is not None:
+        report.packets += 1
+        report.measurements += len(message.measurements)
+        report.diseases += len(message.diseases)
+        report.features += len(message.phenotypic_features)
     return message
 
 
@@ -437,10 +442,4 @@ def write(
         message = to_message(packet, metadata, report)
         (out_dir / f"{message.id}.json").write_text(MessageToJson(message))
         count += 1
-        if report is not None:
-            report.measurements += len(message.measurements)
-            report.diseases += len(message.diseases)
-            report.features += len(message.phenotypic_features)
-    if report is not None:
-        report.packets = count
     return count

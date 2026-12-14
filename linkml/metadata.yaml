@@ -3,10 +3,12 @@
 # may cite; the runner keeps the ones whose prefix the packet actually uses, so a packet
 # declares exactly the namespaces it needs, no more.
 #
-# Versions record the release each ontology's codes were checked against. Update a version
-# when the pinned release changes. Copied from src/b2ai_dataset_ingest/ontology/resources.py,
-# which the production emitter reads; tests/test_linkml_voice.py checks the two agree until
-# the production emitter is retired.
+# Copied from src/b2ai_dataset_ingest/ontology/resources.py, which the production emitter
+# reads, so the packets say what production's say; tests/test_linkml_voice.py checks the two
+# agree until the production emitter is retired. Those versions are not yet the releases the
+# codes are verified against: the HP and MONDO codes are checked against the releases the
+# SSSOM sets pin (hp 2026-02-16, mondo 2026-05-05; tests/test_linkml_codes.py), while
+# HP and MONDO below still say 2025-05-06 and 2025-06-03. Reconcile both files together.
 createdBy: b2ai-dataset-ingest
 phenopacketSchemaVersion: "2.0"
 resources:

@@ -115,3 +115,27 @@ production writes, on the synthetic release and on the multi-session fixture.
   curated record).
 - **Running anything on the real release.** That is the data owner's run, through the
   account that owns `data/real/`.
+
+## Outcome (2026-12-14)
+
+Steps 1 to 5 are done, one commit each. On the synthetic release the runner writes the
+packets production writes: 173 packets, 891 measurements, 669 diseases, 104 features; 172
+packets identical as a whole, `metaData` included, and one whose features come in another
+order (compared as a set: production orders a questionnaire's features by the rows of its
+SSSOM file). The same holds on the multi-session fixture, on it with the real release's
+column names, and on it with no session columns. 14 specs pass `linkml-map validate-spec`;
+`linkml lint` finds no errors.
+
+Found on the way, not changed here because each changes production's output:
+
+- **`MetaData.created` is missing from every packet**, production's included. Phenopacket v2
+  requires it; the protobuf library does not enforce required fields, so nothing caught it
+  until LinkML validated `metadata.yaml` against linkml-phenopackets' `MetaData`. Writing it
+  makes every run's output differ by a timestamp.
+- **The HP and MONDO versions the packets declare are not the releases their codes are
+  verified against**: packets say hp 2025-05-06 and mondo 2025-06-03; the codes are checked
+  against hp 2026-02-16 and mondo 2026-05-05, the releases the SSSOM sets pin.
+
+Next, in order: the counts-only parity report on the real release
+(`scripts/linkml_voice_parity.py`), run by the data owner; then a plan for switching the CLI
+and retiring the production Voice pipeline.

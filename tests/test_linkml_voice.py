@@ -42,8 +42,8 @@ MULTISESSION = REPO / "tests" / "data" / "multisession"
 #: Which questionnaire tables production reads: None is every one it has a config for, the
 #: same eleven linkml/voice has a schema for.
 QUESTIONNAIRES = None
-#: The packet sections compared so far.
-SECTIONS = ("subject", "diseases", "measurements", "phenotypicFeatures")
+#: Every section of a Voice packet, compared one by one so a failure names the section.
+SECTIONS = ("subject", "diseases", "measurements", "phenotypicFeatures", "metaData")
 #: Compared as sets, not lists. Production orders one questionnaire's features by the rows of
 #: the SSSOM file that gates them; the specs order them as the items are asked, like the
 #: measurements. The order of phenotypicFeatures carries no meaning in a phenopacket.
@@ -140,6 +140,16 @@ def test_section_matches_production(both, section):
     )
 
 
+def test_whole_packets_match_production(both):
+    theirs, ours = both
+
+    def comparable(packet: dict) -> dict:
+        return {name: _comparable(name, value) for name, value in packet.items()}
+
+    differ = [pid for pid in theirs if comparable(theirs[pid]) != comparable(ours.get(pid, {}))]
+    assert not differ, f"{len(differ)} of {len(theirs)} packets differ; first {differ[0]}"
+
+
 def test_something_was_compared(both):
     theirs, ours = both
     for section in ("measurements", "diseases"):
@@ -147,3 +157,61 @@ def test_something_was_compared(both):
             len(p.get(section, [])) for p in theirs.values()
         )
     assert any(packet.get("measurements") for packet in ours.values())
+
+
+def test_written_files_match_production(tmp_path):
+    """The files themselves: same names, same packets, in an owner-only directory."""
+    tree = SYNTHETIC if SYNTHETIC.is_dir() else MULTISESSION
+    source = VoiceSource(root=tree, config_dir=CONFIG, questionnaires=QUESTIONNAIRES)
+    PhenopacketEmitter().write_all(source.read(), tmp_path / "production")
+    report = runner.RunReport()
+    written = runner.write(runner.run(VOICE, tree, report), tmp_path / "linkml", report=report)
+    theirs = sorted((tmp_path / "production").glob("*.json"))
+    ours = sorted((tmp_path / "linkml").glob("*.json"))
+    assert [p.name for p in ours] == [p.name for p in theirs]
+    assert written == report.packets == len(ours)
+    assert (tmp_path / "linkml").stat().st_mode & 0o777 == 0o700
+    for mine, production_file in zip(ours, theirs, strict=True):
+        a, b = json.loads(mine.read_text()), json.loads(production_file.read_text())
+        assert {k: _comparable(k, v) for k, v in a.items()} == {
+            k: _comparable(k, v) for k, v in b.items()
+        }, mine.name
+    assert not report.prefixes_without_resource
+
+
+def test_metadata_is_productions():
+    """linkml/metadata.yaml says what the production emitter's registry says."""
+    from b2ai_dataset_ingest.emitters import phenopacket
+    from b2ai_dataset_ingest.ontology.resources import KNOWN_RESOURCES
+
+    metadata = runner.load_metadata()
+    assert metadata["createdBy"] == phenopacket.CREATED_BY
+    assert metadata["phenopacketSchemaVersion"] == phenopacket.SCHEMA_VERSION
+    camel = {"namespace_prefix": "namespacePrefix", "iri_prefix": "iriPrefix"}
+    production_resources = {
+        prefix: {camel.get(k, k): v for k, v in fields.items()}
+        for prefix, fields in KNOWN_RESOURCES.items()
+    }
+    ours = {r["namespacePrefix"].upper(): r for r in metadata["resources"]}
+    assert ours == production_resources
+
+
+def test_metadata_is_a_linkml_phenopackets_metadata():
+    from linkml.validator import validate
+    from linkml_phenopackets.datamodel import MAIN_SCHEMA_PATH
+    from linkml_runtime.utils.schemaview import SchemaView
+
+    # Materialised: a schema path given as a string resolves its imports against the cwd.
+    schema = SchemaView(str(MAIN_SCHEMA_PATH)).materialize_derived_schema()
+    # Phenopacket v2 requires `created`, the moment the packet was made. Neither pipeline
+    # writes it (the protobuf library does not enforce required fields), so the template is
+    # checked with one; writing it is a change to production's output, left for its own PR.
+    metadata = {**runner.load_metadata(), "created": "2026-12-14T00:00:00Z"}
+    report = validate(metadata, schema, "MetaData")
+    assert not report.results, [r.message for r in report.results]
+    assert [r.message for r in validate(runner.load_metadata(), schema, "MetaData").results] == [
+        "'created' is a required property in /"
+    ]
+    # ...and the check has teeth: a Resource with a field MetaData does not know fails it.
+    metadata["resources"][0]["homepage"] = "https://example.org"
+    assert validate(metadata, schema, "MetaData").results
