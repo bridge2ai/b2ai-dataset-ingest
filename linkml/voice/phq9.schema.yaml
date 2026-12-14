@@ -1,0 +1,184 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/phq9
+name: voice_phq9
+title: Bridge2AI-Voice PHQ-9 questionnaire (questionnaire/phq9.tsv)
+description: >-
+  The PHQ-9 depression screener as the Bridge2AI-Voice release delivers it: one row per
+  participant session, one column per item. Each item records the LOINC question it is and
+  the HPO phenotypes it corresponds to. Whether an answer asserts a phenotype is decided in
+  phq9.transform.yaml, not here.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+  HP: http://purl.obolibrary.org/obo/HP_
+  LOINC: https://loinc.org/
+  NCIT: http://purl.obolibrary.org/obo/NCIT_
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+
+classes:
+
+  Phq9Response:
+    description: >-
+      One PHQ-9 response. The release can spread a response over several rows; rows with the
+      same participant and session are one response, and a later answer replaces an earlier
+      one.
+    annotations:
+      source_table: questionnaire/phq9.tsv
+    unique_keys:
+      response:
+        unique_key_slots: [participant_id, session_id]
+    attributes:
+      participant_id:
+        required: true
+      session_id:
+        description: The session the questionnaire was taken in, e.g. ses-baseline.
+        aliases: [phq_9_session_id]  # the real release's name for the column
+      no_interest:
+        title: Little interest or pleasure in doing things
+        slot_uri: b2ai:phq9.no_interest
+        range: Phq9Frequency
+        exact_mappings: [LOINC:44250-9, HP:0012154]
+        comments:
+          - "HP:0012154 Anhedonia: manual curation, confidence 0.95."
+      feeling_depressed:
+        title: Feeling down, depressed, or hopeless
+        slot_uri: b2ai:phq9.feeling_depressed
+        range: Phq9Frequency
+        exact_mappings: [LOINC:44255-8, HP:5200273]
+        comments:
+          - >-
+            HP:5200273 Pathological sadness: manual curation, confidence 0.95. The item text
+            matches HPO exact synonyms ('Down in the dumps', 'Feeling hopeless all the time').
+      trouble_sleeping:
+        title: Trouble falling/staying asleep, or sleeping too much
+        slot_uri: b2ai:phq9.trouble_sleeping
+        range: Phq9Frequency
+        exact_mappings: [LOINC:44259-0]
+        broad_mappings: [HP:0002360]
+        comments:
+          - >-
+            HP:0002360 Sleep disturbance: manual curation, confidence 0.8. The item conflates
+            insomnia and hypersomnia; Sleep disturbance subsumes both senses.
+      no_energy:
+        title: Feeling tired or having little energy
+        slot_uri: b2ai:phq9.no_energy
+        range: Phq9Frequency
+        exact_mappings: [LOINC:44254-1, HP:0012378]
+        comments:
+          - "HP:0012378 Fatigue: manual curation, confidence 0.95."
+      no_appetite:
+        title: Poor appetite or overeating
+        slot_uri: b2ai:phq9.no_appetite
+        range: Phq9Frequency
+        exact_mappings: [LOINC:44251-7]
+        broad_mappings: [HP:0100738]
+        comments:
+          - >-
+            HP:0100738 Abnormal eating behavior: manual curation, confidence 0.8. The item
+            conflates poor appetite and overeating; the HPO term subsumes both senses.
+      feeling_bad_self:
+        title: >-
+          Feeling bad about yourself - or that you are a failure or have let yourself or your
+          family down
+        slot_uri: b2ai:phq9.feeling_bad_self
+        range: Phq9Frequency
+        exact_mappings: [LOINC:44258-2]
+        narrow_mappings: [HP:0031469, HP:6000011]
+        comments:
+          - >-
+            HP:0031469 Low self-esteem and HP:6000011 Guilt: manual curation, confidence 0.75
+            each. The item conflates worthlessness and guilt, so neither is asserted from it.
+      trouble_concentrate:
+        title: >-
+          Trouble concentrating on things, such as reading the newspaper or watching
+          television
+        slot_uri: b2ai:phq9.trouble_concentrate
+        range: Phq9Frequency
+        exact_mappings: [LOINC:44252-5, HP:0031987]
+        comments:
+          - >-
+            HP:0031987 Diminished ability to concentrate: manual curation, confidence 0.95.
+            HPO exact synonyms 'Concentration problems' / 'Poor concentration'.
+      move_speak_slow:
+        title: Moving or speaking slowly, or being fidgety or restless
+        slot_uri: b2ai:phq9.move_speak_slow
+        range: Phq9Frequency
+        exact_mappings: [LOINC:44253-3]
+      thoughts_death:
+        title: Thoughts of being better off dead or self-harm
+        slot_uri: b2ai:phq9.thoughts_death
+        range: Phq9Frequency
+        exact_mappings: [LOINC:44260-8, HP:0031589]
+        comments:
+          - "HP:0031589 Suicidal ideation: manual curation, confidence 0.95. Not asserted from the answer."
+      hard_to_work:
+        title: How difficult have these problems made it to work / cope
+        slot_uri: b2ai:phq9.hard_to_work
+        range: Phq9Difficulty
+        exact_mappings: [LOINC:69722-7]
+
+  # -- Working records: the intermediate shapes phq9.transform.yaml passes between its steps.
+
+  Phq9Answers:
+    description: A PHQ-9 row reshaped into one record per answered item.
+    attributes:
+      answers:
+        range: Phq9Answer
+        multivalued: true
+        inlined_as_list: true
+
+  Phq9Answer:
+    description: One answered PHQ-9 item.
+    attributes:
+      participant_id: {}
+      session_id: {}
+      item:
+        description: The item's column name, e.g. trouble_sleeping.
+      answer:
+        description: The answer as the release writes it.
+
+  Phq9ScoredAnswer:
+    description: >-
+      One answered item with its meaning: the score, the LOINC question, the session, and the
+      HPO phenotype the answer asserts (if any).
+    attributes:
+      participant_id: {}
+      item: {}
+      question: {}
+      score:
+        range: integer
+      assay:
+        range: Term
+        inlined: true
+      session:
+        range: Term
+        inlined: true
+      phenotype:
+        range: Term
+        inlined: true
+      rationale: {}
+
+  Term:
+    attributes:
+      id: {}
+      label: {}
+
+enums:
+
+  Phq9Frequency:
+    description: "PHQ-9 answer scale: how often, over the last two weeks."
+    permissible_values:
+      Not at all: {}
+      Several days: {}
+      More than half the days: {}
+      Nearly every day: {}
+
+  Phq9Difficulty:
+    description: "PHQ-9 item 10: how difficult these problems have made work, home or people."
+    permissible_values:
+      Not difficult at all: {}
+      Somewhat difficult: {}
+      Very difficult: {}
+      Extremely difficult: {}

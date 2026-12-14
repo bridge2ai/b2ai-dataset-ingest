@@ -32,6 +32,27 @@ jobs:
           test "$(ls "$RUNNER_TEMP"/aireadi/*.json | wc -l)" -eq 4
           ! grep -q '"TODO"' "$RUNNER_TEMP"/aireadi/*.json
 
+  linkml-native:
+    # The LinkML-native Voice transform (linkml/voice, docs/plans/0003) must write the same
+    # packets as the production reader. The comparison needs the public synthetic Voice
+    # release (MIT), which is fetched here; the `test` job never has it, so there these
+    # tests skip.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Sync dependencies (with the linkml extra)
+        run: uv sync --extra linkml
+
+      - name: Fetch the public synthetic Voice release
+        run: bash scripts/fetch_synthetic_data.sh
+
+      - name: Parity with the production reader
+        run: uv run --extra linkml pytest tests/test_linkml_voice.py -q
+
   validate-mappings:
     # Enforces the B2AI -> HPO SSSOM guardrail: installs the `validation` extra (oaklib) so the
     # HPO existence/label checks actually run and a hallucinated/obsolete/mislabeled term fails CI.
