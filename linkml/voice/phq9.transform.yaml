@@ -1,22 +1,22 @@
 id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/phq9/transform
-title: PHQ-9 to phenopacket measurements and phenotypic features
+title: What a PHQ-9 answer means
 description: >-
-  Read top to bottom. (1) Reshape each questionnaire row into one record per answered item.
-  (2) Give each answer its meaning: score, LOINC question, session, and the HPO phenotype it
-  asserts. (3) Write the phenopacket measurement and, when a phenotype was asserted, the
-  phenotypic feature. Pieces with the same participant id are joined into one phenopacket.
+  Read top to bottom. (1) Reshape each PHQ-9 response into one record per answered item.
+  (2) Give each answer its meaning: its score, the LOINC question it answers, and the HPO
+  phenotype it asserts when the item's gate opens. answers.transform.yaml then writes each
+  scored answer into the participant's phenopacket.
 source_schema: {name: voice_phq9, source_file: phq9.schema.yaml}
-target_schema: {name: phenopackets}   # GA4GH Phenopacket v2 in LinkML (linkml-phenopackets)
+target_schema: {name: voice_common, source_file: common.schema.yaml}
 
 class_derivations:
 
   # 1. One record per answered item.
-  - Phq9Answers:
+  - Answers:
       populated_from: Phq9Response
       slot_derivations:
         answers:
-          # linkml-map 0.6.0 needs some populated_from here or it fails to load the spec;
-          # the pivot is what runs.
+          # linkml-map needs some populated_from here or it fails to load the spec; the
+          # pivot is what runs.
           populated_from: participant_id
           pivot_operation:
             direction: MELT
@@ -36,11 +36,15 @@ class_derivations:
               - hard_to_work
 
   # 2. What each answer means.
-  - Phq9ScoredAnswer:
-      populated_from: Phq9Answer
+  - ScoredAnswer:
+      populated_from: Answer
       slot_derivations:
         participant_id:
           populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'phq9'"
         item:
           populated_from: item
 
@@ -70,13 +74,7 @@ class_derivations:
             thoughts_death:      {value: {id: "LOINC:44260-8", label: "Thoughts that you would be better off dead, or of hurting yourself"}}
             hard_to_work:        {value: {id: "LOINC:69722-7", label: How difficult have these problems made it to work / cope}}
 
-        session:
-          populated_from: session_id
-          value_mappings:
-            ses-baseline: {value: {id: "NCIT:C25213", label: Baseline}}
-            ses-followup: {value: {id: "NCIT:C16033", label: Follow-Up}}
-
-        # The phenotype an answer asserts. Items not listed here assert nothing.
+        # The gates: the phenotype an answer asserts. Items not listed here assert nothing.
         phenotype:
           populated_from: item
           expression_mappings:
@@ -125,52 +123,3 @@ class_derivations:
               concentrating on things, such as reading the newspaper or watching television)
               [skos:exactMatch HP:0031987 Diminished ability to concentrate] when answer >=1,
               confidence 0.95.
-
-  # A term carried between the steps is written as a phenopacket OntologyClass.
-  - OntologyClass:
-      populated_from: Term
-      slot_derivations:
-        id:
-          populated_from: id
-        label:
-          populated_from: label
-
-  # 3. The phenopacket pieces.
-  - Phenopacket:
-      populated_from: Phq9ScoredAnswer
-      slot_derivations:
-        id:
-          populated_from: participant_id
-
-        measurements:
-          class_derivations:
-            - Measurement:
-                required_slots: [value]
-                slot_derivations:
-                  assay:
-                    populated_from: assay
-                  value:
-                    expr: "{'quantity': {'value': score, 'unit': {'id': 'UCUM:' + '{score}', 'label': 'score'}}} if score is not None else None"
-                  timeObserved:
-                    expr: "{'ontologyClass': {'id': session.id, 'label': session.label}} if session else None"
-
-        # Every field depends on `phenotype`, so an answer that asserts nothing writes no feature.
-        phenotypicFeatures:
-          class_derivations:
-            - PhenotypicFeature:
-                required_slots: [type]
-                slot_derivations:
-                  type:
-                    populated_from: phenotype
-                  description:
-                    populated_from: rationale
-                  onset:
-                    expr: "{'ontologyClass': {'id': session.id, 'label': session.label}} if session else None"
-                  evidence:
-                    expr: >-
-                      ([{'evidenceCode': {'id': 'ECO:0006160',
-                                          'label': 'self-reported patient statement evidence used in automatic assertion'},
-                         'reference': {'id': 'b2ai:phq9.' + item,
-                                       'reference': 'https://github.com/sujaypatil96/b2ai-dataset-ingest#phq9.' + item,
-                                       'description': question}}]
-                      )

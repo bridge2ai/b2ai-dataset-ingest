@@ -1,0 +1,106 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/gad7_anxiety/transform
+title: What a GAD-7 answer means
+description: >-
+  Read top to bottom. (1) Reshape each GAD-7 response into one record per answered item.
+  (2) Give each answer its meaning: its score, the LOINC question it answers, and the HPO
+  phenotype it asserts when the item's gate opens. answers.transform.yaml then writes each
+  scored answer into the participant's phenopacket.
+source_schema: {name: voice_gad7_anxiety, source_file: gad7_anxiety.schema.yaml}
+target_schema: {name: voice_common, source_file: common.schema.yaml}
+
+class_derivations:
+
+  # 1. One record per answered item.
+  - Answers:
+      populated_from: Gad7Response
+      slot_derivations:
+        answers:
+          populated_from: participant_id   # needed to load; the pivot is what runs
+          pivot_operation:
+            direction: MELT
+            id_slots: [participant_id, session_id]
+            variable_slot: item
+            value_slot: answer
+            source_slots:
+              - nervous_anxious
+              - cant_control_worry
+              - worry_too_much
+              - trouble_relaxing
+              - hard_to_sit_still
+              - easily_agitated
+              - afraid_of_things
+              - tough_to_work
+
+  # 2. What each answer means.
+  - ScoredAnswer:
+      populated_from: Answer
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'gad7_anxiety'"
+        item:
+          populated_from: item
+
+        score:
+          populated_from: answer
+          value_mappings:
+            Not at all: 0
+            Several days: 1
+            More than half the days: 2
+            Nearly every day: 3
+            Not difficult at all: 0          # the last item (tough_to_work) has its own scale
+            Somewhat difficult: 1
+            Very difficult: 2
+            Extremely difficult: 3
+
+        assay:
+          populated_from: item
+          value_mappings:
+            nervous_anxious:    {value: {id: "LOINC:69725-0", label: "Feeling nervous, anxious, or on edge"}}
+            cant_control_worry: {value: {id: "LOINC:68509-9", label: Not being able to stop or control worrying}}
+            worry_too_much:     {value: {id: "LOINC:69733-4", label: Worrying too much about different things}}
+            trouble_relaxing:   {value: {id: "LOINC:69734-2", label: Trouble relaxing}}
+            hard_to_sit_still:  {value: {id: "LOINC:69735-9", label: Being so restless that it is hard to sit still}}
+            easily_agitated:    {value: {id: "LOINC:69689-8", label: Becoming easily annoyed or irritable}}
+            afraid_of_things:   {value: {id: "LOINC:69736-7", label: Feeling afraid as if something awful might happen}}
+            tough_to_work:      {value: {id: "LOINC:69722-7", label: How difficult have these problems made it to work / cope}}
+
+        # The gates: the phenotype an answer asserts. Items not listed here assert nothing.
+        phenotype:
+          populated_from: item
+          expression_mappings:
+            nervous_anxious:   "{'id': 'HP:0000739', 'label': 'Anxiety'} if (slot('score') or 0) >= 1 else None"
+            worry_too_much:    "{'id': 'HP:0025771', 'label': 'Ruminations'} if (slot('score') or 0) >= 1 else None"
+            hard_to_sit_still: "{'id': 'HP:0000711', 'label': 'Restlessness'} if (slot('score') or 0) >= 1 else None"
+            easily_agitated:   "{'id': 'HP:0000737', 'label': 'Irritability'} if (slot('score') or 0) >= 1 else None"
+
+        # Shown in the packet beside an asserted phenotype.
+        question:
+          populated_from: item
+          value_mappings:
+            nervous_anxious:   Feeling nervous, anxious, or on edge
+            worry_too_much:    Worrying too much about different things
+            hard_to_sit_still: So restless that it is hard to sit still
+            easily_agitated:   Becoming easily annoyed or irritable
+        rationale:
+          populated_from: item
+          value_mappings:
+            nervous_anxious: >-
+              Derived present from self-reported item b2ai:gad7_anxiety.nervous_anxious
+              (Feeling nervous, anxious, or on edge) [skos:exactMatch HP:0000739 Anxiety] when
+              answer >=1, confidence 0.95.
+            worry_too_much: >-
+              Derived present from self-reported item b2ai:gad7_anxiety.worry_too_much
+              (Worrying too much about different things) [skos:broadMatch HP:0025771
+              Ruminations] when answer >=1, confidence 0.8.
+            hard_to_sit_still: >-
+              Derived present from self-reported item b2ai:gad7_anxiety.hard_to_sit_still (So
+              restless that it is hard to sit still) [skos:exactMatch HP:0000711 Restlessness]
+              when answer >=1, confidence 0.95.
+            easily_agitated: >-
+              Derived present from self-reported item b2ai:gad7_anxiety.easily_agitated
+              (Becoming easily annoyed or irritable) [skos:exactMatch HP:0000737 Irritability]
+              when answer >=1, confidence 0.95.

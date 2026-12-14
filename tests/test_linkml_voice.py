@@ -33,9 +33,19 @@ SYNTHETIC = (
 MULTISESSION = REPO / "tests" / "data" / "multisession"
 
 #: The questionnaire tables linkml/voice covers so far; production is restricted to the same.
-QUESTIONNAIRES = {"phq9"}
+QUESTIONNAIRES = {"phq9", "gad7_anxiety"}
 #: The packet sections compared so far.
 SECTIONS = ("measurements", "phenotypicFeatures")
+#: Compared as sets, not lists. Production orders one questionnaire's features by the rows of
+#: the SSSOM file that gates them; the specs order them as the items are asked, like the
+#: measurements. The order of phenotypicFeatures carries no meaning in a phenopacket.
+UNORDERED = {"phenotypicFeatures"}
+
+
+def _comparable(section: str, items: list) -> list:
+    if section in UNORDERED:
+        return sorted(items, key=lambda item: json.dumps(item, sort_keys=True))
+    return items
 
 TREES = [
     pytest.param(
@@ -79,7 +89,8 @@ def test_section_matches_production(both, section):
     differ = [
         pid
         for pid in participants
-        if theirs.get(pid, {}).get(section, []) != ours.get(pid, {}).get(section, [])
+        if _comparable(section, theirs.get(pid, {}).get(section, []))
+        != _comparable(section, ours.get(pid, {}).get(section, []))
     ]
     assert not differ, (
         f"{section}: {len(differ)} of {len(participants)} participants differ; first "

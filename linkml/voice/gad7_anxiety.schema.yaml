@@ -1,0 +1,103 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/gad7_anxiety
+name: voice_gad7_anxiety
+title: Bridge2AI-Voice GAD-7 questionnaire (questionnaire/gad7_anxiety.tsv)
+description: >-
+  The GAD-7 anxiety screener as the Bridge2AI-Voice release delivers it: one row per
+  participant session, one column per item. Each item records the LOINC question it is and
+  the HPO phenotypes it corresponds to. Whether an answer asserts a phenotype is decided in
+  gad7_anxiety.transform.yaml, not here.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+  HP: http://purl.obolibrary.org/obo/HP_
+  LOINC: https://loinc.org/
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+  - common.schema
+
+classes:
+
+  Gad7Response:
+    description: >-
+      One GAD-7 response. Rows with the same participant and session are one response, and a
+      later answer replaces an earlier one.
+    annotations:
+      source_table: questionnaire/gad7_anxiety.tsv
+    unique_keys:
+      response:
+        unique_key_slots: [participant_id, session_id]
+    slots: [participant_id, session_id]
+    slot_usage:
+      session_id:
+        aliases: [gad_7_session_id]
+    attributes:
+      nervous_anxious:
+        title: Feeling nervous, anxious, or on edge
+        slot_uri: b2ai:gad7_anxiety.nervous_anxious
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:69725-0, HP:0000739]
+        comments:
+          - "HP:0000739 Anxiety: manual curation, confidence 0.95."
+      cant_control_worry:
+        title: Not being able to stop or control worrying
+        slot_uri: b2ai:gad7_anxiety.cant_control_worry
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:68509-9]
+      worry_too_much:
+        title: Worrying too much about different things
+        slot_uri: b2ai:gad7_anxiety.worry_too_much
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:69733-4]
+        broad_mappings: [HP:0025771]
+        comments:
+          - >-
+            HP:0025771 Ruminations: manual curation, confidence 0.8. HPO defines Ruminations as
+            'anxious preoccupation or worry about a relevant concern which may be out of
+            proportion to the context', which is this item; broader than the classical
+            past-focused sense of rumination. Not redundant with nervous_anxious: Ruminations
+            sits under Abnormal preoccupation, a different branch from Anxiety.
+      trouble_relaxing:
+        title: Trouble relaxing
+        slot_uri: b2ai:gad7_anxiety.trouble_relaxing
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:69734-2]
+      hard_to_sit_still:
+        title: Being so restless that it is hard to sit still
+        slot_uri: b2ai:gad7_anxiety.hard_to_sit_still
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:69735-9, HP:0000711]
+        comments:
+          - "HP:0000711 Restlessness: manual curation, confidence 0.95."
+      easily_agitated:
+        title: Becoming easily annoyed or irritable
+        slot_uri: b2ai:gad7_anxiety.easily_agitated
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:69689-8, HP:0000737]
+        comments:
+          - "HP:0000737 Irritability: manual curation, confidence 0.95."
+      afraid_of_things:
+        title: Feeling afraid, as if something awful might happen
+        slot_uri: b2ai:gad7_anxiety.afraid_of_things
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:69736-7]
+        narrow_mappings: [HP:0033845]
+        comments:
+          - >-
+            HP:0033845 Sense of impending doom: manual curation, confidence 0.75. HPO's
+            'something life-threatening or tragic is about to occur' is stronger and more
+            specific than the item's 'something awful might happen' (clinical review,
+            2026-08-24), so the HPO term is a sub-sense of the item. Not asserted from the
+            answer.
+      tough_to_work:
+        title: >-
+          How difficult have they made it for you to do your work, take care of things at
+          home, or get along with other people?
+        slot_uri: b2ai:gad7_anxiety.tough_to_work
+        range: HowDifficult
+        exact_mappings: [LOINC:69722-7]
+        comments:
+          - >-
+            The same question, with the same LOINC code, as PHQ-9's hard_to_work: both
+            instruments end with it.

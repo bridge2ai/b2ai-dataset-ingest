@@ -1,0 +1,104 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/common
+name: voice_common
+title: What the Bridge2AI-Voice tables share
+description: >-
+  The two identifiers every Voice table carries, the answer scales more than one
+  questionnaire uses, and the records a questionnaire's spec hands on: first one record per
+  answered item, then that answer with its meaning (ScoredAnswer), which
+  answers.transform.yaml writes into the participant's phenopacket.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+
+slots:
+  participant_id:
+    description: The participant, as the release identifies them.
+    required: true
+  session_id:
+    description: >-
+      The session the row belongs to, e.g. ses-baseline. The synthetic release names this
+      column session_id; the real release names it per instrument (phq_9_session_id, ...),
+      which each table lists in the slot's aliases. Only ses-baseline and ses-followup say
+      when: other session ids are opaque and give no time.
+
+classes:
+
+  Answers:
+    description: One questionnaire row reshaped into one record per answered item.
+    attributes:
+      answers:
+        range: Answer
+        multivalued: true
+        inlined_as_list: true
+
+  Answer:
+    description: One answered item, as the release writes it.
+    slots: [participant_id, session_id]
+    attributes:
+      item:
+        description: The item's column name, e.g. trouble_sleeping.
+      answer:
+        description: The answer as the release writes it, e.g. Several days.
+
+  ScoredAnswer:
+    description: >-
+      One answered item with its meaning, written by the questionnaire's own spec: the item's
+      score, the assay it is, and the phenotype the answer asserts when the item's gate
+      opens. An answer that is not on the item's scale has no score.
+    slots: [participant_id, session_id]
+    attributes:
+      instrument:
+        description: >-
+          The questionnaire's table, e.g. gad7_anxiety. With item it names the source item
+          b2ai:gad7_anxiety.nervous_anxious that an asserted phenotype cites as its evidence.
+      item:
+        description: The item's column name.
+      score:
+        range: float
+      assay:
+        description: What the item measures, e.g. its LOINC question.
+        range: Term
+        inlined: true
+      phenotype:
+        description: The HPO phenotype the answer asserts, if it asserts one.
+        range: Term
+        inlined: true
+      question:
+        description: >-
+          The item as the mapping that asserts its phenotype words it; shown beside the
+          phenotype.
+      rationale:
+        description: >-
+          Why the phenotype was asserted: the item, the mapping and the gate, in one sentence.
+
+  Term:
+    description: An ontology term, carried between steps; written out as an OntologyClass.
+    attributes:
+      id: {}
+      label: {}
+
+enums:
+
+  OverTheLastTwoWeeks:
+    description: >-
+      The answer scale of PHQ-9 and GAD-7: how often, over the last two weeks, the participant
+      was bothered by the problem the item names. Scored 0 to 3.
+    permissible_values:
+      Not at all: {}
+      Several days: {}
+      More than half the days: {}
+      Nearly every day: {}
+
+  HowDifficult:
+    description: >-
+      The last item of PHQ-9 and of GAD-7: how difficult these problems have made it to work,
+      take care of things at home, or get along with other people. Scored 0 to 3.
+    permissible_values:
+      Not difficult at all: {}
+      Somewhat difficult: {}
+      Very difficult: {}
+      Extremely difficult: {}

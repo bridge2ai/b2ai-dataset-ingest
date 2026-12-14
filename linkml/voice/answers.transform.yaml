@@ -1,0 +1,72 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/answers/transform
+title: A scored questionnaire answer, written into the participant's phenopacket
+description: >-
+  Shared by every questionnaire. A questionnaire's own spec says what its answers mean and
+  writes each as a ScoredAnswer (common.schema.yaml). This spec writes each ScoredAnswer as a
+  phenopacket measurement and, when the answer asserted a phenotype, a phenotypic feature
+  citing the item as self-reported evidence. Pieces with the same participant id are joined
+  into one phenopacket.
+source_schema: {name: voice_common, source_file: common.schema.yaml}
+target_schema: {name: phenopackets}   # GA4GH Phenopacket v2 in LinkML (linkml-phenopackets)
+
+class_derivations:
+
+  # A term carried between the steps is written as a phenopacket OntologyClass.
+  - OntologyClass:
+      populated_from: Term
+      slot_derivations:
+        id:
+          populated_from: id
+        label:
+          populated_from: label
+
+  - Phenopacket:
+      populated_from: ScoredAnswer
+      slot_derivations:
+        id:
+          populated_from: participant_id
+        subject:
+          expr: "{'id': participant_id, 'taxonomy': {'id': 'NCBITaxon:9606', 'label': 'Homo sapiens'}}"
+
+        # Every answer on the item's scale is a measurement: the score, as a unitless UCUM
+        # quantity, at the session it was given in. An answer off the scale has no score and
+        # writes nothing.
+        measurements:
+          class_derivations:
+            - Measurement:
+                required_slots: [value]
+                slot_derivations:
+                  assay:
+                    populated_from: assay
+                  value:
+                    expr: "{'quantity': {'value': score, 'unit': {'id': 'UCUM:' + '{score}', 'label': 'score'}}} if score is not None else None"
+                  timeObserved:
+                    populated_from: session_id
+                    value_mappings:
+                      ses-baseline: {value: {ontologyClass: {id: "NCIT:C25213", label: Baseline}}}
+                      ses-followup: {value: {ontologyClass: {id: "NCIT:C16033", label: Follow-Up}}}
+
+        # An answer whose gate opened asserts its phenotype as present, citing the item as
+        # self-reported evidence. An answer whose gate stayed shut asserts nothing: there is
+        # no absent pole for self-report (clinical review, 2026-08-24).
+        phenotypicFeatures:
+          class_derivations:
+            - PhenotypicFeature:
+                required_slots: [type]
+                slot_derivations:
+                  type:
+                    populated_from: phenotype
+                  description:
+                    populated_from: rationale
+                  onset:
+                    populated_from: session_id
+                    value_mappings:
+                      ses-baseline: {value: {ontologyClass: {id: "NCIT:C25213", label: Baseline}}}
+                      ses-followup: {value: {ontologyClass: {id: "NCIT:C16033", label: Follow-Up}}}
+                  evidence:
+                    expr: >-
+                      [{'evidenceCode': {'id': 'ECO:0006160',
+                                         'label': 'self-reported patient statement evidence used in automatic assertion'},
+                        'reference': {'id': 'b2ai:' + instrument + '.' + item,
+                                      'reference': 'https://github.com/sujaypatil96/b2ai-dataset-ingest#' + instrument + '.' + item,
+                                      'description': question}}]
