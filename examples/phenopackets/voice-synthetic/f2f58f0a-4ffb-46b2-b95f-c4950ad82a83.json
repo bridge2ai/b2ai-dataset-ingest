@@ -98,7 +98,8 @@
           "unit": {
             "id": "UCUM:{score}",
             "label": "score"
-          }
+          },
+          "value": 0.0
         }
       },
       "timeObserved": {
@@ -301,7 +302,8 @@
           "unit": {
             "id": "UCUM:{score}",
             "label": "score"
-          }
+          },
+          "value": 0.0
         }
       },
       "timeObserved": {
@@ -321,7 +323,8 @@
           "unit": {
             "id": "UCUM:{score}",
             "label": "score"
-          }
+          },
+          "value": 0.0
         }
       },
       "timeObserved": {
@@ -362,7 +365,8 @@
           "unit": {
             "id": "UCUM:{score}",
             "label": "score"
-          }
+          },
+          "value": 0.0
         }
       },
       "timeObserved": {
@@ -445,11 +449,12 @@
     }
   ],
   "metaData": {
+    "created": "2026-12-16T00:09:55Z",
     "createdBy": "b2ai-dataset-ingest",
     "resources": [
       {
         "id": "b2ai",
-        "name": "Bridge2AI-Voice project-local codes (b2ai-dataset-ingest)",
+        "name": "Bridge2AI project-local codes (b2ai-dataset-ingest)",
         "url": "https://github.com/sujaypatil96/b2ai-dataset-ingest",
         "version": "0.0.1",
         "namespacePrefix": "b2ai",

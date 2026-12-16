@@ -15,7 +15,8 @@ real dataset**.
 | | |
 | --- | --- |
 | Input | [justaddcoffee/b2ai-voice-synthetic-phenotype](https://github.com/justaddcoffee/b2ai-voice-synthetic-phenotype) @ `4338b26` (`output/phenotype/`) |
-| Generator | `b2ai-dataset-ingest` 0.0.1 @ `55358c2` |
+| Generator | `b2ai-dataset-ingest` 0.0.1 @ `6aa1567` |
+| Created | `2026-12-16T00:09:55Z` (every packet's `metaData.created`) |
 | Emitter | `phenopacket` (`src/b2ai_dataset_ingest/emitters/phenopacket.py`) |
 | Config | `config/voice/` |
 
@@ -40,11 +41,6 @@ for dataset terms that have no ontology equivalent.
 
 These are properties of the current pipeline, not of the synthetic data:
 
-- **Not valid Phenopacket v2 to the letter.** This snapshot predates the emitter writing
-  `metaData.created` and scores of 0: no packet has `created`, and a 0 answer has a unit
-  but no `value` (a protobuf reader gets 0.0 back; a reader of the JSON sees nothing).
-  Regenerate to get both.
-
 - **9 conditions emit no `Disease`.** `airway_stenosis`, `benign_lesions`,
   `cognitive_impairment`, `copd_and_asthma`, `glottic_insufficiency`,
   `muscle_tension_dysphonia`, `precancerous_lesions`, `unexplained_chronic_cough`, and
@@ -59,13 +55,17 @@ These are properties of the current pipeline, not of the synthetic data:
 ## Regenerating
 
 Each packet's `metaData.created` is the moment the run started, so a rerun on the same inputs
-differs in that field alone. To get a diff-free tree, give `--created` the value of the
-packets being replaced (`--force` replaces them):
+differs in that field alone. To get a diff-free tree, give `--created` this snapshot's value
+(`--force` replaces the packets):
 
 ```bash
 scripts/fetch_synthetic_data.sh      # clones the synthetic repo into data/synthetic/voice_dgp/
 uv run b2ai-ingest voice \
   --input data/synthetic/voice_dgp/b2ai-voice-synthetic-phenotype/output/phenotype \
   --output examples/phenopackets/voice-synthetic/ --force \
-  --created <their metaData.created>
+  --created 2026-12-16T00:09:55Z
 ```
+
+Every packet here is valid Phenopacket v2 by
+[linkml-phenopackets](https://pypi.org/project/linkml-phenopackets/)
+(`scripts/validate_phenopackets.py examples/phenopackets/voice-synthetic`).
