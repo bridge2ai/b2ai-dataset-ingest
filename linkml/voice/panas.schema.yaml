@@ -33,6 +33,8 @@ classes:
     slot_usage:
       session_id:
         aliases: [panas_session_id]
+      duration:
+        aliases: [panas_duration]
     attributes:
       active:
         title: "Active"

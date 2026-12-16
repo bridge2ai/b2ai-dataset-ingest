@@ -67,8 +67,8 @@ enums:
       Intersex: {}
       Unknown: {}
       Prefer not to answer: {}
-      female: {}
-      male: {}
-      intersex: {}
-      unknown: {}
-      noAnswer: {}
+      female: {title: Female}
+      male: {title: Male}
+      intersex: {title: Intersex}
+      unknown: {title: Unknown}
+      noAnswer: {title: Prefer not to answer}

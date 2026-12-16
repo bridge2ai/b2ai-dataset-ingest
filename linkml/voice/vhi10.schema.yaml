@@ -32,29 +32,31 @@ classes:
     slot_usage:
       session_id:
         aliases: [vhi_session_id]
+      duration:
+        aliases: [vhi_duration]
     attributes:
       voice_difficult_hear:
-        title: My voice makes it difficult for people to hear me
+        title: My voice makes it difficult for people to hear me.
         slot_uri: b2ai:vhi10.voice_difficult_hear
         range: VhiFrequency
       tough_to_understand:
-        title: People have difficulty understanding me in a noisy room
+        title: People have difficulty understanding me in a noisy room.
         slot_uri: b2ai:vhi10.tough_to_understand
         range: VhiFrequency
       voice_restrict_social:
-        title: My voice difficulties restrict personal and social life
+        title: My voice difficulties restrict personal and social life.
         slot_uri: b2ai:vhi10.voice_restrict_social
         range: VhiFrequency
       left_out_convo:
-        title: I feel left out of conversations because of my voice
+        title: I feel left out of conversations because of my voice.
         slot_uri: b2ai:vhi10.left_out_convo
         range: VhiFrequency
       voice_lose_income:
-        title: My voice problem causes me to lose income
+        title: My voice problem causes me to lose income.
         slot_uri: b2ai:vhi10.voice_lose_income
         range: VhiFrequency
       strain_voice:
-        title: I feel as though I have to strain to produce voice
+        title: I feel as though I have to strain to produce voice.
         slot_uri: b2ai:vhi10.strain_voice
         range: VhiFrequency
         related_mappings: [HP:0001618]
@@ -64,15 +66,15 @@ classes:
             has no more specific term, and the rest of VHI-10 is psychosocial impact. Not
             asserted from the answer.
       voice_clarity:
-        title: The clarity of my voice is unpredictable
+        title: The clarity of my voice is unpredictable.
         slot_uri: b2ai:vhi10.voice_clarity
         range: VhiFrequency
       voice_upsetting:
-        title: My voice problem upsets me
+        title: My voice problem upsets me.
         slot_uri: b2ai:vhi10.voice_upsetting
         range: VhiFrequency
       voice_handicapped:
-        title: My voice makes me feel handicapped
+        title: My voice makes me feel handicapped.
         slot_uri: b2ai:vhi10.voice_handicapped
         range: VhiFrequency
       ask_whats_wrong_voice:
@@ -86,6 +88,12 @@ classes:
           greater self-perceived voice handicap. Empty throughout the synthetic release.
         slot_uri: b2ai:vhi10.total
         range: integer
+        minimum_value: 0
+        maximum_value: 40
+        comments:
+          - >-
+            The dictionary gives this column no question and no bounds; its description
+            states the range, 0 to 40.
 
 enums:
 

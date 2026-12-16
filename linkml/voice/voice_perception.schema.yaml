@@ -32,6 +32,8 @@ classes:
     slot_usage:
       session_id:
         aliases: [voice_perception_session_id]
+      duration:
+        aliases: [voice_perception_duration]
     attributes:
       voice_quality_perception:
         title: "How would rate your voice quality today from 1-10? 1 is the lowest quality and 10 is the best voice quality"

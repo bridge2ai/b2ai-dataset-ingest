@@ -32,6 +32,8 @@ classes:
     slot_usage:
       session_id:
         aliases: [ptsd_session_id]
+      duration:
+        aliases: [ptsd_duration]
     attributes:
       avoiding_reminders:
         title: "Trying to avoid thoughts, feelings, or physical sensations that reminded you of a stressful experience?"

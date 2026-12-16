@@ -35,6 +35,8 @@ classes:
     slot_usage:
       session_id:
         aliases: [dsm_5_session_id]
+      duration:
+        aliases: [dsm_5_duration]
     attributes:
       avoiding_situations:
         title: "Avoiding situations that make you anxious?"

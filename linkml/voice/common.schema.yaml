@@ -2,10 +2,10 @@ id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/common
 name: voice_common
 title: What the Bridge2AI-Voice tables share
 description: >-
-  The two identifiers every Voice table carries, the answer scales more than one
-  questionnaire uses, and the records a questionnaire's spec hands on: first one record per
-  answered item, then that answer with its meaning (ScoredAnswer), which
-  answers.transform.yaml writes into the participant's phenopacket.
+  The two identifiers every Voice table carries, the duration every questionnaire records,
+  the answer scales more than one questionnaire uses, and the records a questionnaire's spec
+  hands on: first one record per answered item, then that answer with its meaning
+  (ScoredAnswer), which answers.transform.yaml writes into the participant's phenopacket.
 prefixes:
   linkml: https://w3id.org/linkml/
   b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
@@ -24,6 +24,21 @@ slots:
       column session_id; the real release names it per instrument (phq_9_session_id, ...),
       which each table lists in the slot's aliases. Only ses-baseline and ses-followup say
       when: other session ids are opaque and give no time.
+  duration:
+    title: Questionnaire Duration (seconds)
+    description: >-
+      How long the participant took to complete the questionnaire, in seconds. Each table
+      names this column after its instrument (phq_9_duration, ...) and lists it in the slot's
+      aliases. Not read into a phenopacket.
+    range: decimal
+    minimum_value: 0
+    unit:
+      ucum_code: s
+    comments:
+      - >-
+        From the data dictionaries, where every questionnaire's duration is a decimal with
+        minValue 0, except dyspnea_index_duration and leicester_cough_duration, which the
+        dictionary types as strings with no minimum. They are the same measure.
 
 classes:
 
@@ -33,12 +48,13 @@ classes:
       is one. Its participant gets a phenopacket even when every answer is blank, because a
       row is the only record that the questionnaire was offered.
     abstract: true
-    slots: [participant_id, session_id]
+    slots: [participant_id, session_id, duration]
 
   Answers:
     description: One questionnaire row reshaped into one record per answered item.
     attributes:
       answers:
+        description: The row's answered items, one record each.
         range: Answer
         multivalued: true
         inlined_as_list: true
@@ -92,8 +108,10 @@ classes:
   Term:
     description: An ontology term, carried between steps; written out as an OntologyClass.
     attributes:
-      id: {}
-      label: {}
+      id:
+        description: The term's CURIE, e.g. HP:0000736.
+      label:
+        description: The term's label, e.g. Short attention span.
 
 enums:
 

@@ -33,6 +33,8 @@ classes:
     slot_usage:
       session_id:
         aliases: [custom_affect_scale_session_id]
+      duration:
+        aliases: [custom_affect_scale_duration]
     attributes:
       agitated:
         title: "Agitated (restless, fidgety, pacing, cannot sit still)"

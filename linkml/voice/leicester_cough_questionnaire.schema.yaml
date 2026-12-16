@@ -35,9 +35,11 @@ classes:
     slot_usage:
       session_id:
         aliases: [leicester_cough_session_id]
+      duration:
+        aliases: [leicester_cough_duration]
     attributes:
       lcq_anxious:
-        title: "In the last 2 weeks, my cough has made me feel anxious"
+        title: "In the last 2 weeks, my cough has made me feel anxious."
         slot_uri: b2ai:leicester_cough_questionnaire.lcq_anxious
         range: LcqFrequency
       lcq_bout:
@@ -61,11 +63,11 @@ classes:
         slot_uri: b2ai:leicester_cough_questionnaire.lcq_energy
         range: LcqFrequency
       lcq_exposure_paint:
-        title: "In the last 2 weeks, exposure to paint or fumes has made me cough"
+        title: "In the last 2 weeks, exposure to paint or fumes has made me cough."
         slot_uri: b2ai:leicester_cough_questionnaire.lcq_exposure_paint
         range: LcqFrequency
       lcq_fed_up:
-        title: "In the last 2 weeks, my cough has made me feel fed up"
+        title: "In the last 2 weeks, my cough has made me feel fed up."
         slot_uri: b2ai:leicester_cough_questionnaire.lcq_fed_up
         range: LcqFrequency
       lcq_felt_in_control:
@@ -73,7 +75,7 @@ classes:
         slot_uri: b2ai:leicester_cough_questionnaire.lcq_felt_in_control
         range: LcqFrequency
       lcq_frustrated:
-        title: "In the last 2 weeks, my cough has made me feel frustrated"
+        title: "In the last 2 weeks, my cough has made me feel frustrated."
         slot_uri: b2ai:leicester_cough_questionnaire.lcq_frustrated
         range: LcqFrequency
       lcq_hoarse_voice:
@@ -85,15 +87,15 @@ classes:
           - >-
             HP:0001609 Hoarse voice: manual curation, confidence 0.95.
       lcq_interfere_job:
-        title: "In the last 2 weeks, my cough has interfered with my job or other daily tasks"
+        title: "In the last 2 weeks, my cough has interfered with my job or other daily tasks."
         slot_uri: b2ai:leicester_cough_questionnaire.lcq_interfere_job
         range: LcqFrequency
       lcq_interfere_life:
-        title: "In the last 2 weeks, I felt that my cough interfered with the overall enjoyment of my life"
+        title: "In the last 2 weeks, I felt that my cough interfered with the overall enjoyment of my life."
         slot_uri: b2ai:leicester_cough_questionnaire.lcq_interfere_life
         range: LcqFrequency
       lcq_interrupt_conversation:
-        title: "In the last 2 weeks, my cough has interrupted conversation or telephone calls"
+        title: "In the last 2 weeks, my cough has interrupted conversation or telephone calls."
         slot_uri: b2ai:leicester_cough_questionnaire.lcq_interrupt_conversation
         range: LcqFrequency
       lcq_other_people:
@@ -101,7 +103,7 @@ classes:
         slot_uri: b2ai:leicester_cough_questionnaire.lcq_other_people
         range: LcqFrequency
       lcq_partner:
-        title: "In the last 2 weeks, I feel that my cough has annoyed my partner, family, or friends"
+        title: "In the last 2 weeks, I feel that my cough has annoyed my partner, family, or friends."
         slot_uri: b2ai:leicester_cough_questionnaire.lcq_partner
         range: LcqFrequency
       lcq_serious_illness:

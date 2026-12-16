@@ -33,6 +33,8 @@ classes:
     slot_usage:
       session_id:
         aliases: [adhd_session_id]
+      duration:
+        aliases: [adhd_duration]
     attributes:
       avoidance:
         title: "When you have a task that requires a lot of thought, how often do you avoid or delay getting started?"

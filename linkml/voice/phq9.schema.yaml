@@ -33,16 +33,18 @@ classes:
     slot_usage:
       session_id:
         aliases: [phq_9_session_id]
+      duration:
+        aliases: [phq_9_duration]
     attributes:
       no_interest:
-        title: Little interest or pleasure in doing things
+        title: Little interest or pleasure in doing things.
         slot_uri: b2ai:phq9.no_interest
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:44250-9, HP:0012154]
         comments:
           - "HP:0012154 Anhedonia: manual curation, confidence 0.95."
       feeling_depressed:
-        title: Feeling down, depressed, or hopeless
+        title: Feeling down, depressed, or hopeless.
         slot_uri: b2ai:phq9.feeling_depressed
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:44255-8, HP:5200273]
@@ -54,7 +56,7 @@ classes:
             downgraded to a related match on clinical review (2026-08-24); this one was not
             flagged and has not been ruled on.
       trouble_sleeping:
-        title: Trouble falling or staying asleep, or sleeping too much
+        title: Trouble falling or staying asleep, or sleeping too much.
         slot_uri: b2ai:phq9.trouble_sleeping
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:44259-0]
@@ -64,14 +66,14 @@ classes:
             HP:0002360 Sleep disturbance: manual curation, confidence 0.8. The item conflates
             insomnia and hypersomnia; Sleep disturbance subsumes both senses.
       no_energy:
-        title: Feeling tired or having little energy
+        title: Feeling tired or having little energy.
         slot_uri: b2ai:phq9.no_energy
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:44254-1, HP:0012378]
         comments:
           - "HP:0012378 Fatigue: manual curation, confidence 0.95."
       no_appetite:
-        title: Poor appetite or overeating
+        title: Poor appetite or overeating.
         slot_uri: b2ai:phq9.no_appetite
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:44251-7]
@@ -83,7 +85,7 @@ classes:
       feeling_bad_self:
         title: >-
           Feeling bad about yourself - or that you are a failure or have let yourself or your
-          family down
+          family down.
         slot_uri: b2ai:phq9.feeling_bad_self
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:44258-2]
@@ -95,7 +97,7 @@ classes:
       trouble_concentrate:
         title: >-
           Trouble concentrating on things, such as reading the newspaper or watching
-          television
+          television.
         slot_uri: b2ai:phq9.trouble_concentrate
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:44252-5, HP:0031987]
@@ -106,12 +108,12 @@ classes:
       move_speak_slow:
         title: >-
           Moving or speaking so slowly that other people could have noticed? Or the opposite -
-          being so fidgety or restless that you have been moving around a lot more than usual
+          being so fidgety or restless that you have been moving around a lot more than usual.
         slot_uri: b2ai:phq9.move_speak_slow
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:44253-3]
       thoughts_death:
-        title: Thoughts that you would be better off dead or of hurting yourself in some way
+        title: Thoughts that you would be better off dead or of hurting yourself in some way.
         slot_uri: b2ai:phq9.thoughts_death
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:44260-8, HP:0031589]

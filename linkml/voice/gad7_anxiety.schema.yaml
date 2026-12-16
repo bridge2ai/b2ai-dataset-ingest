@@ -32,21 +32,23 @@ classes:
     slot_usage:
       session_id:
         aliases: [gad_7_session_id]
+      duration:
+        aliases: [gad_7_duration]
     attributes:
       nervous_anxious:
-        title: Feeling nervous, anxious, or on edge
+        title: Feeling nervous, anxious, or on edge.
         slot_uri: b2ai:gad7_anxiety.nervous_anxious
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:69725-0, HP:0000739]
         comments:
           - "HP:0000739 Anxiety: manual curation, confidence 0.95."
       cant_control_worry:
-        title: Not being able to stop or control worrying
+        title: Not being able to stop or control worrying.
         slot_uri: b2ai:gad7_anxiety.cant_control_worry
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:68509-9]
       worry_too_much:
-        title: Worrying too much about different things
+        title: Worrying too much about different things.
         slot_uri: b2ai:gad7_anxiety.worry_too_much
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:69733-4]
@@ -59,26 +61,26 @@ classes:
             past-focused sense of rumination. Not redundant with nervous_anxious: Ruminations
             sits under Abnormal preoccupation, a different branch from Anxiety.
       trouble_relaxing:
-        title: Trouble relaxing
+        title: Trouble relaxing.
         slot_uri: b2ai:gad7_anxiety.trouble_relaxing
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:69734-2]
       hard_to_sit_still:
-        title: Being so restless that it is hard to sit still
+        title: Being so restless that it is hard to sit still.
         slot_uri: b2ai:gad7_anxiety.hard_to_sit_still
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:69735-9, HP:0000711]
         comments:
           - "HP:0000711 Restlessness: manual curation, confidence 0.95."
       easily_agitated:
-        title: Becoming easily annoyed or irritable
+        title: Becoming easily annoyed or irritable.
         slot_uri: b2ai:gad7_anxiety.easily_agitated
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:69689-8, HP:0000737]
         comments:
           - "HP:0000737 Irritability: manual curation, confidence 0.95."
       afraid_of_things:
-        title: Feeling afraid, as if something awful might happen
+        title: Feeling afraid, as if something awful might happen.
         slot_uri: b2ai:gad7_anxiety.afraid_of_things
         range: OverTheLastTwoWeeks
         exact_mappings: [LOINC:69736-7]
