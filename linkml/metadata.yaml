@@ -1,7 +1,8 @@
 # The metaData every Bridge2AI phenopacket starts from: an instance of the MetaData class of
 # Phenopacket v2 in LinkML (linkml-phenopackets). `resources` lists every ontology a packet
 # may cite; the runner keeps the ones whose prefix the packet actually uses, so a packet
-# declares exactly the namespaces it needs, no more.
+# declares exactly the namespaces it needs, no more. `created`, which Phenopacket v2 also
+# requires, is not here: it is the moment a run starts (runner.load_metadata).
 #
 # Copied from src/b2ai_dataset_ingest/ontology/resources.py, which the production emitter
 # reads, so the packets say what production's say; tests/test_linkml_voice.py checks the two

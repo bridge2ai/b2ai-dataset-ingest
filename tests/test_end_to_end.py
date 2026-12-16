@@ -181,6 +181,26 @@ def test_output_directory_is_owner_only(tmp_path: Path):
 
 
 @pytest.mark.skipif(not SYNTHETIC.is_dir(), reason="synthetic fixture not fetched")
+def test_created_rebuilds_a_run_byte_for_byte(tmp_path: Path):
+    """metaData.created is when the run started, so two runs differ in it. Given the first
+    run's value, the second writes the same files exactly."""
+    moment = "2026-12-15T00:00:00Z"
+    assert _run_voice(tmp_path / "first", "--created", moment).exit_code == 0
+    assert _run_voice(tmp_path / "second", "--created", moment).exit_code == 0
+    first = {p.name: p.read_bytes() for p in (tmp_path / "first").glob("*.json")}
+    second = {p.name: p.read_bytes() for p in (tmp_path / "second").glob("*.json")}
+    assert first and first == second
+    assert {json.loads(text)["metaData"]["created"] for text in first.values()} == {moment}
+
+
+def test_created_must_be_a_timestamp(tmp_path: Path):
+    result = _run_voice(tmp_path, "--created", "yesterday")
+    assert result.exit_code == 2
+    assert "RFC 3339" in result.output
+    assert not list(tmp_path.glob("*.json"))
+
+
+@pytest.mark.skipif(not SYNTHETIC.is_dir(), reason="synthetic fixture not fetched")
 def test_rerun_into_populated_output_is_refused(tmp_path: Path):
     """A second run must not silently union itself with the first."""
     assert _run_voice(tmp_path).exit_code == 0

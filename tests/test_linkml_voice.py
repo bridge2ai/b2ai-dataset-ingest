@@ -12,6 +12,9 @@ the same. Compared per participant, on:
 * that fixture plus a participant whose only row is a questionnaire with every answer blank,
   who still gets a packet: a row means the questionnaire was administered.
 
+Every packet either pipeline makes, and every file it writes, must also be a valid Phenopacket
+by linkml-phenopackets: the protobuf library does not check required fields.
+
 Needs the ``linkml`` extra; skipped without it.
 """
 
@@ -23,13 +26,14 @@ import shutil
 from pathlib import Path
 
 import pytest
+import yaml
 
 pytest.importorskip("linkml_map")
 
-from google.protobuf.json_format import MessageToJson  # noqa: E402
-
 from b2ai_dataset_ingest.emitters import PhenopacketEmitter  # noqa: E402
 from b2ai_dataset_ingest.linkml_native import runner  # noqa: E402
+from b2ai_dataset_ingest.linkml_native.validation import Tally  # noqa: E402
+from b2ai_dataset_ingest.phenopacket_json import ZERO_ABLE, to_json  # noqa: E402
 from b2ai_dataset_ingest.sources.voice import VoiceSource  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
@@ -44,6 +48,8 @@ MULTISESSION = REPO / "tests" / "data" / "multisession"
 #: Which questionnaire tables production reads: None is every one it has a config for, the
 #: same eleven linkml/voice has a schema for.
 QUESTIONNAIRES = None
+#: metaData.created for both pipelines: each would otherwise stamp the moment it ran.
+CREATED = "2026-12-15T00:00:00Z"
 #: Every section of a Voice packet, compared one by one so a failure names the section.
 SECTIONS = ("subject", "diseases", "measurements", "phenotypicFeatures", "metaData")
 #: Compared as sets, not lists. Production orders one questionnaire's features by the rows of
@@ -97,18 +103,20 @@ def _blank_row(source: Path, dest: Path) -> Path:
 
 
 def production(phenotype_dir: Path) -> dict[str, dict]:
+    """Each packet as production writes it."""
     source = VoiceSource(root=phenotype_dir, config_dir=CONFIG, questionnaires=QUESTIONNAIRES)
-    emitter = PhenopacketEmitter()
+    emitter = PhenopacketEmitter(created=CREATED)
     return {
-        participant.individual.id: json.loads(MessageToJson(emitter.emit(participant)))
+        participant.individual.id: json.loads(to_json(emitter.emit(participant)))
         for participant in source.read()
     }
 
 
 def linkml(phenotype_dir: Path) -> dict[str, dict]:
-    metadata = runner.load_metadata()
+    """Each packet as the runner writes it."""
+    metadata = runner.load_metadata(created=CREATED)
     return {
-        packet["id"]: json.loads(MessageToJson(runner.to_message(packet, metadata)))
+        packet["id"]: json.loads(to_json(runner.to_message(packet, metadata)))
         for packet in runner.run(VOICE, phenotype_dir)
     }
 
@@ -179,6 +187,15 @@ def test_something_was_compared(both):
     assert any(packet.get("measurements") for packet in ours.values())
 
 
+@pytest.mark.parametrize("pipeline", ["production", "linkml"])
+def test_every_packet_is_a_valid_phenopacket(both, pipeline):
+    packets = both[0] if pipeline == "production" else both[1]
+    tally = Tally()
+    for packet in packets.values():
+        tally.add(packet)
+    assert tally.valid == tally.packets > 0, "\n".join(tally.lines())
+
+
 @pytest.mark.parametrize("age", ["nan", "NaN", "inf", "-inf", "1e400", "sixty", "63.9"])
 def test_an_age_that_is_not_a_finite_number_is_dropped(tmp_path, age):
     """An age never fails the run: one that is not a finite number is left out, as production
@@ -194,24 +211,73 @@ def test_an_age_that_is_not_a_finite_number_is_dropped(tmp_path, age):
         assert ours == production(tree)["ms-0001"]["subject"]
 
 
-def test_written_files_match_production(tmp_path):
-    """The files themselves: same names, same packets, in an owner-only directory."""
+@pytest.fixture(scope="module")
+def written(tmp_path_factory) -> tuple[Path, Path, int, runner.RunReport]:
+    """Both pipelines' files for the synthetic release, or the fixture when it is not fetched."""
     tree = SYNTHETIC if SYNTHETIC.is_dir() else MULTISESSION
+    dest = tmp_path_factory.mktemp("written")
     source = VoiceSource(root=tree, config_dir=CONFIG, questionnaires=QUESTIONNAIRES)
-    PhenopacketEmitter().write_all(source.read(), tmp_path / "production")
+    PhenopacketEmitter(created=CREATED).write_all(source.read(), dest / "production")
     report = runner.RunReport()
-    written = runner.write(runner.run(VOICE, tree, report), tmp_path / "linkml", report=report)
-    theirs = sorted((tmp_path / "production").glob("*.json"))
-    ours = sorted((tmp_path / "linkml").glob("*.json"))
+    metadata = runner.load_metadata(created=CREATED)
+    count = runner.write(runner.run(VOICE, tree, report), dest / "linkml", metadata, report)
+    return dest / "production", dest / "linkml", count, report
+
+
+def test_written_files_match_production(written):
+    """The files themselves: same names, same packets, in an owner-only directory."""
+    production_dir, linkml_dir, count, report = written
+    theirs = sorted(production_dir.glob("*.json"))
+    ours = sorted(linkml_dir.glob("*.json"))
     assert [p.name for p in ours] == [p.name for p in theirs]
-    assert written == report.packets == len(ours)
-    assert (tmp_path / "linkml").stat().st_mode & 0o777 == 0o700
+    assert count == report.packets == len(ours)
+    assert linkml_dir.stat().st_mode & 0o777 == 0o700
     for mine, production_file in zip(ours, theirs, strict=True):
         a, b = json.loads(mine.read_text()), json.loads(production_file.read_text())
         assert {k: _comparable(k, v) for k, v in a.items()} == {
             k: _comparable(k, v) for k, v in b.items()
         }, mine.name
     assert not report.prefixes_without_resource
+
+
+@pytest.mark.parametrize("pipeline", ["production", "linkml"])
+def test_every_written_file_is_a_valid_phenopacket(written, pipeline):
+    """Including a score of 0, which the protobuf writer used to leave without a value."""
+    directory = written[0] if pipeline == "production" else written[1]
+    tally, zeros = Tally(), 0
+    for path in sorted(directory.glob("*.json")):
+        packet = json.loads(path.read_text())
+        tally.add(packet)
+        zeros += sum(
+            m.get("value", {}).get("quantity", {}).get("value") == 0
+            for m in packet.get("measurements", [])
+        )
+    assert tally.valid == tally.packets > 0, "\n".join(tally.lines())
+    assert zeros, "no score of 0 was written, so the case was not exercised"
+
+
+def test_every_required_number_is_written_when_zero():
+    """phenopacket_json writes out the required numbers MessageToJson drops at zero. Those of
+    the messages a Bridge2AI packet holds are all there; the rest are listed, so a new one in a
+    later linkml-phenopackets release fails here."""
+    from linkml_phenopackets.datamodel import MAIN_SCHEMA_PATH
+    from linkml_runtime.utils.schemaview import SchemaView
+
+    view = SchemaView(str(MAIN_SCHEMA_PATH))
+    required = {
+        (cls, slot.name)
+        for cls in view.all_classes()
+        for slot in view.class_induced_slots(cls)
+        if slot.required and slot.range in {"double", "float", "integer", "boolean"}
+    }
+    zero_able = {(message, name) for message, names in ZERO_ABLE.items() for name in names}
+    assert zero_able <= required
+    assert required - zero_able == {
+        ("GestationalAge", "weeks"),
+        ("RadiationTherapy", "dosage"),
+        ("RadiationTherapy", "fractions"),
+        ("VcfRecord", "pos"),
+    }
 
 
 def test_metadata_is_productions():
@@ -238,15 +304,14 @@ def test_metadata_is_a_linkml_phenopackets_metadata():
 
     # Materialised: a schema path given as a string resolves its imports against the cwd.
     schema = SchemaView(str(MAIN_SCHEMA_PATH)).materialize_derived_schema()
-    # Phenopacket v2 requires `created`, the moment the packet was made. Neither pipeline
-    # writes it (the protobuf library does not enforce required fields), so the template is
-    # checked with one; writing it is a change to production's output, left for its own PR.
-    metadata = {**runner.load_metadata(), "created": "2026-12-14T00:00:00Z"}
+    metadata = runner.load_metadata()
     report = validate(metadata, schema, "MetaData")
     assert not report.results, [r.message for r in report.results]
-    assert [r.message for r in validate(runner.load_metadata(), schema, "MetaData").results] == [
-        "'created' is a required property in /"
-    ]
-    # ...and the check has teeth: a Resource with a field MetaData does not know fails it.
+    # `created`, which Phenopacket v2 requires, is the run's, not the template's.
+    assert "created" not in yaml.safe_load((REPO / "linkml" / "metadata.yaml").read_text())
+    assert runner.load_metadata(created="2026-12-15T01:00:00+01:00")["created"] == CREATED
+    # ...and the check has teeth: without `created`, or with a field MetaData does not know
+    # on a Resource, it fails.
+    assert validate({**metadata, "created": None}, schema, "MetaData").results
     metadata["resources"][0]["homepage"] = "https://example.org"
     assert validate(metadata, schema, "MetaData").results

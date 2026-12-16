@@ -24,9 +24,11 @@ phenopacket pieces. This module knows nothing about any table. It does only what
   class and of every ancestor (``is_a``), so a shared spec can derive from a common parent.
 * **Join** the phenopacket pieces that share an ``id``: lists are concatenated, objects merged
   field by field. Then add ``metaData`` with a ``Resource`` for exactly the CURIE prefixes the
-  packet uses, from ``linkml/metadata.yaml``.
-* **Write** each packet through the official GA4GH ``phenopackets`` library, which refuses
-  anything that is not a valid Phenopacket v2.
+  packet uses, from ``linkml/metadata.yaml``, and the run's ``created``.
+* **Write** each packet through the official GA4GH ``phenopackets`` library, which refuses a
+  field or a type Phenopacket v2 does not have, and the writer production uses
+  (:mod:`b2ai_dataset_ingest.phenopacket_json`). The library does not check required fields;
+  ``tests/test_linkml_voice.py`` validates what is written against linkml-phenopackets.
 
 Nothing here logs or raises a cell value or a participant id: linkml-map is only called
 through :mod:`b2ai_dataset_ingest.linkml_native.safety`, and the runner's own messages name
@@ -46,6 +48,7 @@ from typing import Any
 import yaml
 
 from b2ai_dataset_ingest.linkml_native import safety
+from b2ai_dataset_ingest.phenopacket_json import timestamp, to_json
 
 logger = logging.getLogger(__name__)
 
@@ -377,9 +380,14 @@ def join(pieces: Iterable[dict], report: RunReport | None = None) -> list[dict]:
 # -- writing ----------------------------------------------------------------------------------
 
 
-def load_metadata(path: Path | None = None) -> dict[str, Any]:
-    """The MetaData every packet starts from (``linkml/metadata.yaml``)."""
-    return yaml.safe_load(Path(path or LINKML_DIR / "metadata.yaml").read_text())
+def load_metadata(path: Path | None = None, created: str | None = None) -> dict[str, Any]:
+    """The MetaData every packet of a run gets: ``linkml/metadata.yaml`` plus ``created``.
+
+    ``created`` is now unless given as an RFC 3339 timestamp (``2026-12-15T00:00:00Z``), which
+    rebuilds a run byte for byte. Load it once per run, so every packet has the same moment.
+    """
+    template = yaml.safe_load(Path(path or LINKML_DIR / "metadata.yaml").read_text())
+    return {**template, "created": timestamp(created)}
 
 
 def _prefixes(message: Any, found: set[str]) -> None:
@@ -436,8 +444,6 @@ def write(
     report: RunReport | None = None,
 ) -> int:
     """Write ``out_dir/<id>.json`` for each packet; the directory is owner-only (0700)."""
-    from google.protobuf.json_format import MessageToJson
-
     metadata = metadata if metadata is not None else load_metadata()
     out_dir = Path(out_dir)
     # Packets from a source release carry its restrictions; see emitters/phenopacket.py.
@@ -446,6 +452,6 @@ def write(
     count = 0
     for packet in packets:
         message = to_message(packet, metadata, report)
-        (out_dir / f"{message.id}.json").write_text(MessageToJson(message))
+        (out_dir / f"{message.id}.json").write_text(to_json(message))
         count += 1
     return count

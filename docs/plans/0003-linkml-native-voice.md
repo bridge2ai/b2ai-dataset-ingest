@@ -131,7 +131,7 @@ Found on the way, not changed here because each changes production's output:
 - **`MetaData.created` is missing from every packet**, production's included. Phenopacket v2
   requires it; the protobuf library does not enforce required fields, so nothing caught it
   until LinkML validated `metadata.yaml` against linkml-phenopackets' `MetaData`. Writing it
-  makes every run's output differ by a timestamp.
+  makes every run's output differ by a timestamp. (Fixed 2026-12-15, below.)
 - **The HP and MONDO versions the packets declare are not the releases their codes are
   verified against**: packets say hp 2025-05-06 and mondo 2025-06-03; the codes are checked
   against hp 2026-02-16 and mondo 2026-05-05, the releases the SSSOM sets pin.
@@ -139,3 +139,42 @@ Found on the way, not changed here because each changes production's output:
 Next, in order: the counts-only parity report on the real release
 (`scripts/linkml_voice_parity.py`), run by the data owner; then a plan for switching the CLI
 and retiring the production Voice pipeline.
+
+### The real release, and valid packets (2026-12-15)
+
+**Real-release parity is clean.** The data owner ran `scripts/linkml_voice_parity.py` on
+Bridge2AI-Voice 3.1.0 on 2026-12-14: 833 packets from each pipeline, none differing in any
+section (277 diseases, 48,950 measurements, 5,505 features), and equal measurement and feature
+counts for every table. The real session columns resolved through `aliases`; no table was
+left unmerged.
+
+**The packets were not valid Phenopacket v2, in either pipeline.** They had been checked by
+the protobuf library and against each other, and the protobuf library does not check
+required fields. Validated against linkml-phenopackets' `Phenopacket`, with every field the
+schema does not define counted as an error, none of the 173 synthetic packets passed,
+production's or the runner's, for two reasons:
+
+- `metaData.created` was missing from all 173.
+- A score of 0 had no value: 344 measurements in 136 packets. `MessageToJson` leaves out a
+  scalar that holds its default, so a zero answer was written as a quantity with a unit and
+  no `value`. A protobuf reader gets 0.0 back; a reader of the JSON saw the answer as missing.
+
+Structure, types, enums and field names were all valid. Both pipelines now write through one
+module, `src/b2ai_dataset_ingest/phenopacket_json.py`, so parity still holds:
+
+- `created` is the moment the run started, one value per run. `b2ai-ingest voice` and
+  `aireadi` take `--created` to pin it, which rebuilds a run byte for byte (the committed
+  examples relied on reruns being identical).
+- The required fields that can be zero (`Quantity.value`, `ReferenceRange.low` and `.high`) are
+  written even when they are. Nothing else in a packet changes: on the synthetic release the
+  new files equal the old ones apart from 173 `created` and 344 zero values.
+
+All 173 synthetic packets are now valid from both pipelines. `tests/test_linkml_voice.py`
+validates every packet on all five trees and every written file, and fails if no zero score
+was written. `scripts/linkml_voice_parity.py` now reports validity too; it and
+`scripts/validate_phenopackets.py` (for packets already written) print problems by kind and
+place only, because the validator's messages quote values. This is schema validation;
+ontology checks such as an obsolete term are still phenopacket-tools' job.
+
+Next: the data owner reruns `scripts/linkml_voice_parity.py` on the real release, which now
+checks parity and validity together; then the plan for switching the CLI.

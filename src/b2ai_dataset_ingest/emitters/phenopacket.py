@@ -12,8 +12,9 @@ Mapping:
 
 Built on the official GA4GH ``phenopackets`` package (protobuf, schema v2). Every
 ``OntologyClass`` used contributes a versioned ``Resource`` to ``MetaData`` so the document
-is self-describing. Serialization uses ``google.protobuf.json_format.MessageToJson``
-(canonical camelCase JSON).
+is self-describing, and ``MetaData.created`` is one moment for the whole run. Written by
+:func:`b2ai_dataset_ingest.phenopacket_json.to_json`: protobuf's canonical camelCase JSON, with
+the required fields that hold zero written out (``MessageToJson`` drops them).
 """
 
 from __future__ import annotations
@@ -23,7 +24,6 @@ from collections.abc import Iterable
 from pathlib import Path
 
 import phenopackets as pp
-from google.protobuf.json_format import MessageToJson
 
 from b2ai_dataset_ingest.emitters.base import Emitter
 from b2ai_dataset_ingest.model import (
@@ -34,6 +34,7 @@ from b2ai_dataset_ingest.model import (
     TimePoint,
 )
 from b2ai_dataset_ingest.ontology import prefix_of, resolve_label, resource_for
+from b2ai_dataset_ingest.phenopacket_json import timestamp, to_json
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +49,11 @@ CREATED_BY = "b2ai-dataset-ingest"
 
 class PhenopacketEmitter(Emitter):
     target_id = "phenopacket"
+
+    def __init__(self, created: str | None = None) -> None:
+        #: ``metaData.created`` of every packet: when this emitter was made, unless given as an
+        #: RFC 3339 timestamp (``2026-12-15T00:00:00Z``), which rebuilds a run byte for byte.
+        self.created = timestamp(created)
 
     def emit(self, participant: Participant) -> pp.Phenopacket:
         """Build a schema-v2 ``Phenopacket`` from one canonical participant."""
@@ -65,7 +71,7 @@ class PhenopacketEmitter(Emitter):
 
         # MetaData is derived from the fully-built body so it declares a Resource for
         # exactly the ontology prefixes actually present (no more, no less).
-        packet.meta_data.CopyFrom(_meta_data(packet))
+        packet.meta_data.CopyFrom(_meta_data(packet, self.created))
         return packet
 
     def write_all(self, participants: Iterable[Participant], out_dir: Path) -> int:
@@ -76,7 +82,7 @@ class PhenopacketEmitter(Emitter):
         for participant in participants:
             packet = self.emit(participant)
             path = out_dir / f"{participant.individual.id}.json"
-            path.write_text(MessageToJson(packet))
+            path.write_text(to_json(packet))
             count += 1
         logger.info("wrote %d phenopackets to %s", count, out_dir)
         return count
@@ -237,8 +243,9 @@ def _time_element(time: TimePoint | None) -> pp.TimeElement | None:
     return None
 
 
-def _meta_data(packet: pp.Phenopacket) -> pp.MetaData:
+def _meta_data(packet: pp.Phenopacket, created: str) -> pp.MetaData:
     meta = pp.MetaData(created_by=CREATED_BY, phenopacket_schema_version=SCHEMA_VERSION)
+    meta.created.FromJsonString(created)
     for prefix in _collect_prefixes(packet):
         fields = resource_for(prefix)
         if fields is None:

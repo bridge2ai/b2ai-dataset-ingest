@@ -1,6 +1,11 @@
 """Phenopacket emitter: IR Participant -> schema-v2 Phenopacket."""
 
+import json
+from datetime import UTC, datetime
+
 import phenopackets as pp
+import pytest
+from google.protobuf.json_format import MessageToJson
 
 from b2ai_dataset_ingest.emitters import PhenopacketEmitter
 from b2ai_dataset_ingest.model import (
@@ -13,8 +18,10 @@ from b2ai_dataset_ingest.model import (
     Participant,
     PhenotypicFeatureObservation,
     Quantity,
+    ReferenceRange,
     TimePoint,
 )
+from b2ai_dataset_ingest.phenopacket_json import to_json
 
 
 def test_emit_single_participant():
@@ -162,3 +169,66 @@ def test_uuid_session_leaves_time_unset():
     pkt = PhenopacketEmitter().emit(participant)
     [measurement] = pkt.measurements
     assert not measurement.HasField("time_observed")
+
+
+def test_a_zero_is_written(tmp_path):
+    """A score of 0 is an answer ("Not at all"). MessageToJson drops a scalar that holds its
+    default, which wrote a quantity with no value; Phenopacket v2 requires the value, and a
+    reader of the JSON saw the answer as missing. The same for a range starting at 0."""
+    score = OntologyTerm(id="UCUM:{score}", label="score")
+    participant = Participant(
+        individual=Individual(id="p6"),
+        measurements=[
+            MeasurementObservation(
+                assay=OntologyTerm(id="LOINC:44255-8", label="depressed mood"),
+                value_quantity=Quantity(
+                    value=0.0, unit=score, reference_range=ReferenceRange(low=0.0, high=3.0)
+                ),
+            )
+        ],
+    )
+    assert PhenopacketEmitter().write_all([participant], tmp_path) == 1
+    [measurement] = json.loads((tmp_path / "p6.json").read_text())["measurements"]
+    unit = {"id": "UCUM:{score}", "label": "score"}
+    # In protobuf's field order, where a value that is not zero is written.
+    assert list(measurement["value"]["quantity"].items()) == [
+        ("unit", unit),
+        ("value", 0.0),
+        ("referenceRange", {"unit": unit, "low": 0.0, "high": 3.0}),
+    ]
+
+
+def test_a_value_that_is_not_zero_is_written_as_message_to_json_writes_it():
+    participant = Participant(
+        individual=Individual(id="p7", sex="FEMALE"),
+        measurements=[
+            MeasurementObservation(
+                assay=OntologyTerm(id="LOINC:44255-8", label="depressed mood"),
+                value_quantity=Quantity(
+                    value=2.0, unit=OntologyTerm(id="UCUM:{score}", label="score")
+                ),
+            )
+        ],
+    )
+    packet = PhenopacketEmitter().emit(participant)
+    assert to_json(packet) == MessageToJson(packet)
+
+
+def test_created_is_one_moment_for_the_run():
+    """Phenopacket v2 requires metaData.created: when the run started, to the second."""
+    before = datetime.now(UTC).replace(microsecond=0)
+    emitter = PhenopacketEmitter()
+    after = datetime.now(UTC)
+    first = emitter.emit(Participant(individual=Individual(id="a"))).meta_data.created
+    second = emitter.emit(Participant(individual=Individual(id="b"))).meta_data.created
+    assert first == second
+    assert first.nanos == 0
+    assert before <= first.ToDatetime(tzinfo=UTC) <= after
+
+
+def test_created_can_be_given_to_rebuild_a_run():
+    emitter = PhenopacketEmitter(created="2026-12-15T01:00:00+01:00")
+    packet = emitter.emit(Participant(individual=Individual(id="a")))
+    assert json.loads(to_json(packet))["metaData"]["created"] == "2026-12-15T00:00:00Z"
+    with pytest.raises(ValueError):
+        PhenopacketEmitter(created="2026-12-15")

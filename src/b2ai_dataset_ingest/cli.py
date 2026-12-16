@@ -29,6 +29,26 @@ app = typer.Typer(
 # Registry of available output emitters, keyed by target name.
 EMITTERS = {"phenopacket": "b2ai_dataset_ingest.emitters:PhenopacketEmitter"}
 
+CREATED_HELP = (
+    "metaData.created of every packet, as an RFC 3339 timestamp such as 2026-12-15T00:00:00Z. "
+    "Default: when the run starts. Give an earlier run's value to rebuild its packets byte "
+    "for byte."
+)
+
+
+def _created(value: str | None) -> str:
+    """The run's ``metaData.created``. Exits 2 on a value that is not an RFC 3339 timestamp."""
+    from b2ai_dataset_ingest.phenopacket_json import timestamp
+
+    try:
+        return timestamp(value)
+    except ValueError:
+        typer.echo(
+            f"--created {value!r} is not an RFC 3339 timestamp such as 2026-12-15T00:00:00Z",
+            err=True,
+        )
+        raise typer.Exit(code=2) from None
+
 
 def _refuse_if_populated(output: Path, *, force: bool) -> list[Path]:
     """Refuse to write into a directory that already holds phenopackets.
@@ -168,6 +188,7 @@ def voice(
         help="Path to the hp.json used for --normalize-hpo. Must be the same release "
         "the mappings declare, and the same file any downstream clustering reads.",
     ),
+    created: str = typer.Option(None, "--created", help=CREATED_HELP),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Log per-table warnings."),
 ) -> None:
     """Ingest the Bridge2AI-Voice dataset into one phenopacket per participant."""
@@ -185,6 +206,7 @@ def voice(
     if target != "phenopacket":  # only the phenopacket emitter is wired in v1
         typer.echo(f"target {target!r} is not implemented yet", err=True)
         raise typer.Exit(code=2)
+    created = _created(created)
 
     # Refuse early, delete late: a failure between the two must not leave the
     # caller with neither the old cohort nor a new one.
@@ -210,7 +232,7 @@ def voice(
     collapse_report = _normalize_hpo(participants, normalize_hpo, hpo_json)
 
     _remove(existing)
-    written = PhenopacketEmitter().write_all(participants, output)
+    written = PhenopacketEmitter(created=created).write_all(participants, output)
     typer.echo(f"Wrote {written} phenopackets to {output}")
     # Aggregate, PHI-safe summary so silent degradation (skipped items, un-keyed sessions,
     # unmapped tables) is visible rather than hidden behind a reassuring file count.
@@ -227,6 +249,7 @@ def aireadi(
         Path("config/aireadi"), "--config", "-c", help="Mapping config dir."
     ),
     target: str = typer.Option("phenopacket", "--target", "-t", help="Output target."),
+    created: str = typer.Option(None, "--created", help=CREATED_HELP),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Log per-table warnings."),
 ) -> None:
     """Ingest the Bridge2AI AI-READI dataset (OMOP CDM) into one phenopacket per participant."""
@@ -244,11 +267,12 @@ def aireadi(
     if target != "phenopacket":
         typer.echo(f"target {target!r} is not implemented yet", err=True)
         raise typer.Exit(code=2)
+    created = _created(created)
 
     source = AireadiSource(root=input, config_dir=config)
     # The generator is handed straight to the emitter: OMOP tables are large (the synthetic
     # measurement table is 768k rows) and write_all holds nothing.
-    written = PhenopacketEmitter().write_all(source.read(), output)
+    written = PhenopacketEmitter(created=created).write_all(source.read(), output)
     typer.echo(f"Wrote {written} phenopackets to {output}")
     typer.echo(source.report.render())
 

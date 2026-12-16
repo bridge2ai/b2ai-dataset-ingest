@@ -4,13 +4,15 @@ Made for the real release, which only its data owner may run. It runs both pipel
 memory and writes nothing. Nothing it prints names a participant or quotes a cell: it
 reports, per packet section and per source table, how many items each pipeline produced and
 how many packets differ, so a difference can be traced to a table without opening a packet.
+It also validates every packet of both against linkml-phenopackets, and reports each kind of
+problem by where it is in the packet, never by value.
 
     uv sync --extra linkml
-    sudo -u b2aidata .venv/bin/python scripts/linkml_voice_parity.py --input <phenotype dir>
+    .venv/bin/python scripts/linkml_voice_parity.py --input <phenotype dir>
 
 Phenotypic features are compared as a set: production orders them by the SSSOM file's rows,
-the LinkML specs by the order the items are asked. Exits 0 when every packet matches,
-1 otherwise.
+the LinkML specs by the order the items are asked. Both pipelines get the same
+metaData.created. Exits 0 when every packet matches and is valid, 1 otherwise.
 """
 
 from __future__ import annotations
@@ -73,22 +75,21 @@ def main() -> int:
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
 
-    from google.protobuf.json_format import MessageToJson
-
     from b2ai_dataset_ingest.emitters import PhenopacketEmitter
     from b2ai_dataset_ingest.linkml_native import runner
+    from b2ai_dataset_ingest.linkml_native.validation import Tally
+    from b2ai_dataset_ingest.phenopacket_json import timestamp, to_json
     from b2ai_dataset_ingest.sources.voice import VoiceSource
 
+    created = timestamp()  # one moment for both, or every metaData would differ
     voice = REPO / "linkml" / "voice"
     source = VoiceSource(root=args.input, config_dir=REPO / "config" / "voice")
-    emitter = PhenopacketEmitter()
-    theirs = {
-        p.individual.id: json.loads(MessageToJson(emitter.emit(p))) for p in source.read()
-    }
+    emitter = PhenopacketEmitter(created=created)
+    theirs = {p.individual.id: json.loads(to_json(emitter.emit(p))) for p in source.read()}
     report = runner.RunReport()
-    metadata = runner.load_metadata()
+    metadata = runner.load_metadata(created=created)
     ours = {
-        p["id"]: json.loads(MessageToJson(runner.to_message(p, metadata, report)))
+        p["id"]: json.loads(to_json(runner.to_message(p, metadata, report)))
         for p in runner.run(voice, args.input, report)
     }
 
@@ -118,8 +119,19 @@ def main() -> int:
             print(f"  {table:40s} {a[table]:7d} / {b[table]:7d}{flag}")
     print("LinkML run:")
     print("\n".join("  " + line for line in report.lines()))
-    print("result:", "every packet matches" if not mismatched else f"{mismatched} mismatches")
-    return 0 if not mismatched else 1
+    print("valid by linkml-phenopackets:")
+    invalid = 0
+    for name, packets in (("production", theirs), ("linkml", ours)):
+        tally = Tally()
+        for packet in packets.values():
+            tally.add(packet)
+        invalid += tally.packets - tally.valid
+        print(f"  {name}: " + "\n    ".join(tally.lines()))
+    print("result:", ", ".join([
+        "every packet matches" if not mismatched else f"{mismatched} mismatches",
+        "every packet valid" if not invalid else f"{invalid} invalid packets",
+    ]))
+    return 0 if not (mismatched or invalid) else 1
 
 
 if __name__ == "__main__":
