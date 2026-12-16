@@ -176,5 +176,9 @@ was written. `scripts/linkml_voice_parity.py` now reports validity too; it and
 place only, because the validator's messages quote values. This is schema validation;
 ontology checks such as an obsolete term are still phenopacket-tools' job.
 
-Next: the data owner reruns `scripts/linkml_voice_parity.py` on the real release, which now
-checks parity and validity together; then the plan for switching the CLI.
+On the real release the data owner reran `scripts/linkml_voice_parity.py` (2026-12-15): all
+833 packets are valid from both pipelines, and parity is unchanged, with no packet differing
+in any section and the same counts as above.
+
+Next: the plan for switching the CLI to the runner and retiring the production Voice
+pipeline. Its precondition, a clean report on the real release, is met.
