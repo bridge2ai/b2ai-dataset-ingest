@@ -1,0 +1,69 @@
+# The metaData every Bridge2AI phenopacket starts from: an instance of the MetaData class of
+# Phenopacket v2 in LinkML (linkml-phenopackets). `resources` lists every ontology a packet
+# may cite; the runner keeps the ones whose prefix the packet actually uses, so a packet
+# declares exactly the namespaces it needs, no more. `created`, which Phenopacket v2 also
+# requires, is not here: it is the moment a run starts (runner.load_metadata).
+#
+# Copied from src/b2ai_dataset_ingest/ontology/resources.py, which the production emitter
+# reads, so the packets say what production's say; tests/test_linkml_voice.py checks the two
+# agree until the production emitter is retired. Those versions are not yet the releases the
+# codes are verified against: the HP and MONDO codes are checked against the releases the
+# SSSOM sets pin (hp 2026-02-16, mondo 2026-05-05; tests/test_linkml_codes.py), while
+# HP and MONDO below still say 2025-05-06 and 2025-06-03. Reconcile both files together.
+createdBy: b2ai-dataset-ingest
+phenopacketSchemaVersion: "2.0"
+resources:
+  - id: b2ai
+    name: Bridge2AI project-local codes (b2ai-dataset-ingest)
+    url: https://github.com/sujaypatil96/b2ai-dataset-ingest
+    version: 0.0.1
+    namespacePrefix: b2ai
+    iriPrefix: "https://github.com/sujaypatil96/b2ai-dataset-ingest#"
+  - id: eco
+    name: Evidence and Conclusion Ontology (ECO)
+    url: http://purl.obolibrary.org/obo/eco.owl
+    version: "2026-05-15"
+    namespacePrefix: ECO
+    iriPrefix: http://purl.obolibrary.org/obo/ECO_
+  - id: hp
+    name: Human Phenotype Ontology
+    url: http://purl.obolibrary.org/obo/hp.owl
+    version: "2025-05-06"
+    namespacePrefix: HP
+    iriPrefix: http://purl.obolibrary.org/obo/HP_
+  - id: loinc
+    name: Logical Observation Identifiers Names and Codes (LOINC)
+    url: https://loinc.org
+    version: "2.80"
+    namespacePrefix: LOINC
+    iriPrefix: https://loinc.org/
+  - id: mondo
+    name: Mondo Disease Ontology
+    url: http://purl.obolibrary.org/obo/mondo.owl
+    version: "2025-06-03"
+    namespacePrefix: MONDO
+    iriPrefix: http://purl.obolibrary.org/obo/MONDO_
+  - id: ncbitaxon
+    name: NCBI organismal classification
+    url: http://purl.obolibrary.org/obo/ncbitaxon.owl
+    version: "2024-07-03"
+    namespacePrefix: NCBITaxon
+    iriPrefix: http://purl.obolibrary.org/obo/NCBITaxon_
+  - id: ncit
+    name: NCI Thesaurus OBO Edition
+    url: http://purl.obolibrary.org/obo/ncit.owl
+    version: "2024-05-07"
+    namespacePrefix: NCIT
+    iriPrefix: http://purl.obolibrary.org/obo/NCIT_
+  - id: uberon
+    name: Uber-anatomy ontology (UBERON)
+    url: http://purl.obolibrary.org/obo/uberon.owl
+    version: "2026-06-19"
+    namespacePrefix: UBERON
+    iriPrefix: http://purl.obolibrary.org/obo/UBERON_
+  - id: ucum
+    name: Unified Code for Units of Measure (UCUM)
+    url: https://ucum.org
+    version: "2.1"
+    namespacePrefix: UCUM
+    iriPrefix: https://ucum.org/

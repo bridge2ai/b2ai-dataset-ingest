@@ -1,0 +1,128 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/phq9
+name: voice_phq9
+title: Bridge2AI-Voice PHQ-9 questionnaire (questionnaire/phq9.tsv)
+description: >-
+  The PHQ-9 depression screener as the Bridge2AI-Voice release delivers it: one row per
+  participant session, one column per item. Each item records the LOINC question it is and
+  the HPO phenotypes it corresponds to. Whether an answer asserts a phenotype is decided in
+  phq9.transform.yaml, not here.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+  HP: http://purl.obolibrary.org/obo/HP_
+  LOINC: https://loinc.org/
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+  - common.schema
+
+classes:
+
+  Phq9Response:
+    description: >-
+      One PHQ-9 response. The release can spread a response over several rows; rows with the
+      same participant and session are one response, and a later answer replaces an earlier
+      one.
+    annotations:
+      source_table: questionnaire/phq9.tsv
+    unique_keys:
+      response:
+        unique_key_slots: [participant_id, session_id]
+    is_a: QuestionnaireResponse
+    slot_usage:
+      session_id:
+        aliases: [phq_9_session_id]
+      duration:
+        aliases: [phq_9_duration]
+    attributes:
+      no_interest:
+        title: Little interest or pleasure in doing things.
+        slot_uri: b2ai:phq9.no_interest
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:44250-9, HP:0012154]
+        comments:
+          - "HP:0012154 Anhedonia: manual curation, confidence 0.95."
+      feeling_depressed:
+        title: Feeling down, depressed, or hopeless.
+        slot_uri: b2ai:phq9.feeling_depressed
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:44255-8, HP:5200273]
+        comments:
+          - >-
+            HP:5200273 Pathological sadness: manual curation, confidence 0.95. The item text
+            matches HPO exact synonyms ('Down in the dumps', 'Feeling hopeless all the time').
+            Kept exact and gated pending review: the identical item on dsm5_adult was
+            downgraded to a related match on clinical review (2026-08-24); this one was not
+            flagged and has not been ruled on.
+      trouble_sleeping:
+        title: Trouble falling or staying asleep, or sleeping too much.
+        slot_uri: b2ai:phq9.trouble_sleeping
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:44259-0]
+        broad_mappings: [HP:0002360]
+        comments:
+          - >-
+            HP:0002360 Sleep disturbance: manual curation, confidence 0.8. The item conflates
+            insomnia and hypersomnia; Sleep disturbance subsumes both senses.
+      no_energy:
+        title: Feeling tired or having little energy.
+        slot_uri: b2ai:phq9.no_energy
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:44254-1, HP:0012378]
+        comments:
+          - "HP:0012378 Fatigue: manual curation, confidence 0.95."
+      no_appetite:
+        title: Poor appetite or overeating.
+        slot_uri: b2ai:phq9.no_appetite
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:44251-7]
+        broad_mappings: [HP:0100738]
+        comments:
+          - >-
+            HP:0100738 Abnormal eating behavior: manual curation, confidence 0.8. The item
+            conflates poor appetite and overeating; the HPO term subsumes both senses.
+      feeling_bad_self:
+        title: >-
+          Feeling bad about yourself - or that you are a failure or have let yourself or your
+          family down.
+        slot_uri: b2ai:phq9.feeling_bad_self
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:44258-2]
+        narrow_mappings: [HP:0031469, HP:6000011]
+        comments:
+          - >-
+            HP:0031469 Low self-esteem and HP:6000011 Guilt: manual curation, confidence 0.75
+            each. The item conflates worthlessness and guilt, so neither is asserted from it.
+      trouble_concentrate:
+        title: >-
+          Trouble concentrating on things, such as reading the newspaper or watching
+          television.
+        slot_uri: b2ai:phq9.trouble_concentrate
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:44252-5, HP:0031987]
+        comments:
+          - >-
+            HP:0031987 Diminished ability to concentrate: manual curation, confidence 0.95.
+            HPO exact synonyms 'Concentration problems' / 'Poor concentration'.
+      move_speak_slow:
+        title: >-
+          Moving or speaking so slowly that other people could have noticed? Or the opposite -
+          being so fidgety or restless that you have been moving around a lot more than usual.
+        slot_uri: b2ai:phq9.move_speak_slow
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:44253-3]
+      thoughts_death:
+        title: Thoughts that you would be better off dead or of hurting yourself in some way.
+        slot_uri: b2ai:phq9.thoughts_death
+        range: OverTheLastTwoWeeks
+        exact_mappings: [LOINC:44260-8, HP:0031589]
+        comments:
+          - "HP:0031589 Suicidal ideation: manual curation, confidence 0.95. Not asserted from the answer."
+      hard_to_work:
+        title: >-
+          How difficult have they made it for you to do your work, take care of things at
+          home, or get along with other people?
+        slot_uri: b2ai:phq9.hard_to_work
+        range: HowDifficult
+        exact_mappings: [LOINC:69722-7]

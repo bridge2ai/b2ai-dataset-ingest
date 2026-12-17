@@ -15,7 +15,8 @@ real dataset**.
 | | |
 | --- | --- |
 | Input | [justaddcoffee/b2ai-voice-synthetic-phenotype](https://github.com/justaddcoffee/b2ai-voice-synthetic-phenotype) @ `4338b26` (`output/phenotype/`) |
-| Generator | `b2ai-dataset-ingest` 0.0.1 @ `55358c2` |
+| Generator | `b2ai-dataset-ingest` 0.0.1 @ `6aa1567` |
+| Created | `2026-12-16T00:09:55Z` (every packet's `metaData.created`) |
 | Emitter | `phenopacket` (`src/b2ai_dataset_ingest/emitters/phenopacket.py`) |
 | Config | `config/voice/` |
 
@@ -53,12 +54,18 @@ These are properties of the current pipeline, not of the synthetic data:
 
 ## Regenerating
 
-Output is deterministic — no timestamps — so a rerun on the same inputs produces an
-identical diff-free tree.
+Each packet's `metaData.created` is the moment the run started, so a rerun on the same inputs
+differs in that field alone. To get a diff-free tree, give `--created` this snapshot's value
+(`--force` replaces the packets):
 
 ```bash
 scripts/fetch_synthetic_data.sh      # clones the synthetic repo into data/synthetic/voice_dgp/
 uv run b2ai-ingest voice \
   --input data/synthetic/voice_dgp/b2ai-voice-synthetic-phenotype/output/phenotype \
-  --output examples/phenopackets/voice-synthetic/
+  --output examples/phenopackets/voice-synthetic/ --force \
+  --created 2026-12-16T00:09:55Z
 ```
+
+Every packet here is valid Phenopacket v2 by
+[linkml-phenopackets](https://pypi.org/project/linkml-phenopackets/)
+(`scripts/validate_phenopackets.py examples/phenopackets/voice-synthetic`).

@@ -1,0 +1,78 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/panas/transform
+title: What a PANAS answer means
+description: >-
+  Read top to bottom. (1) Reshape each PANAS response into one record per answered item. (2)
+  Give each answer its meaning: its score and the b2ai code of its item.
+  answers.transform.yaml then writes each scored answer into the participant's phenopacket. No
+  item asserts a phenotype.
+source_schema: {name: voice_panas, source_file: panas.schema.yaml}
+target_schema: {name: voice_common, source_file: common.schema.yaml}
+
+class_derivations:
+
+  # 1. One record per answered item.
+  - Answers:
+      populated_from: PanasResponse
+      slot_derivations:
+        answers:
+          populated_from: participant_id   # needed to load; the pivot is what runs
+          pivot_operation:
+            direction: MELT
+            id_slots: [participant_id, session_id]
+            variable_slot: item
+            value_slot: answer
+            source_slots:
+              - active
+              - afraid
+              - alert
+              - ashamed
+              - attentive
+              - determined
+              - hostile
+              - inspired
+              - nervous
+              - upset
+
+  # 2. What each answer means.
+  - ScoredAnswer:
+      populated_from: Answer
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'panas'"
+        item:
+          populated_from: item
+
+        score:
+          populated_from: answer
+          value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead (a number also as a decimal, 1.0).
+            "1": 1
+            "2": 2
+            "3": 3
+            "4": 4
+            "5": 5
+            "1.0": 1
+            "2.0": 2
+            "3.0": 3
+            "4.0": 4
+            "5.0": 5
+
+        # No public code was verified for these items: project-local b2ai codes.
+        assay:
+          populated_from: item
+          value_mappings:
+            active:     {value: {id: "b2ai:panas.active", label: "Active"}}
+            afraid:     {value: {id: "b2ai:panas.afraid", label: "Afraid"}}
+            alert:      {value: {id: "b2ai:panas.alert", label: "Alert"}}
+            ashamed:    {value: {id: "b2ai:panas.ashamed", label: "Ashamed"}}
+            attentive:  {value: {id: "b2ai:panas.attentive", label: "Attentive"}}
+            determined: {value: {id: "b2ai:panas.determined", label: "Determined"}}
+            hostile:    {value: {id: "b2ai:panas.hostile", label: "Hostile"}}
+            inspired:   {value: {id: "b2ai:panas.inspired", label: "Inspired"}}
+            nervous:    {value: {id: "b2ai:panas.nervous", label: "Nervous"}}
+            upset:      {value: {id: "b2ai:panas.upset", label: "Upset"}}

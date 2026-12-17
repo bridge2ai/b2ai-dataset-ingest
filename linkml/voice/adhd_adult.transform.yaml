@@ -1,0 +1,123 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/adhd_adult/transform
+title: What a ASRS answer means
+description: >-
+  Read top to bottom. (1) Reshape each ASRS response into one record per answered item. (2)
+  Give each answer its meaning: its score, the b2ai code of its item, and the HPO phenotype it
+  asserts when the item's gate opens. answers.transform.yaml then writes each scored answer
+  into the participant's phenopacket.
+source_schema: {name: voice_adhd_adult, source_file: adhd_adult.schema.yaml}
+target_schema: {name: voice_common, source_file: common.schema.yaml}
+
+class_derivations:
+
+  # 1. One record per answered item.
+  - Answers:
+      populated_from: AdhdAdultResponse
+      slot_derivations:
+        answers:
+          populated_from: participant_id   # needed to load; the pivot is what runs
+          pivot_operation:
+            direction: MELT
+            id_slots: [participant_id, session_id]
+            variable_slot: item
+            value_slot: answer
+            source_slots:
+              - avoidance
+              - careless
+              - difficulty_attention
+              - difficulty_concentrating
+              - difficulty_unwinding
+              - difficulty_waiting
+              - distracted
+              - fidget
+              - finish_other_sent
+              - interrupt_others
+              - misplace
+              - overly_active
+              - remain_seated
+              - remembering_appt
+              - restless
+              - talking_too_much
+              - things_in_order
+              - wrapping_up
+
+  # 2. What each answer means.
+  - ScoredAnswer:
+      populated_from: Answer
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'adhd_adult'"
+        item:
+          populated_from: item
+
+        score:
+          populated_from: answer
+          value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead (a number also as a decimal, 1.0).
+            Never: 0
+            Rarely: 1
+            Sometimes: 2
+            Often: 3
+            Very Often: 4
+            never: 0
+            rarely: 1
+            sometimes: 2
+            often: 3
+            veryOften: 4
+
+        # No public code was verified for these items: project-local b2ai codes.
+        assay:
+          populated_from: item
+          value_mappings:
+            avoidance:                {value: {id: "b2ai:adhd_adult.avoidance", label: "When you have a task that requires a lot of thought, how often do you avoid or delay getting started?"}}
+            careless:                 {value: {id: "b2ai:adhd_adult.careless", label: "How often do you make careless mistakes when you have to work on a boring or difficult project?"}}
+            difficulty_attention:     {value: {id: "b2ai:adhd_adult.difficulty_attention", label: "How often do you have difficulty keeping your attention when you are doing boring or repetitive work?"}}
+            difficulty_concentrating: {value: {id: "b2ai:adhd_adult.difficulty_concentrating", label: "How often do you have difficulty concentrating on what people say to you, even when they are speaking to you directly?"}}
+            difficulty_unwinding:     {value: {id: "b2ai:adhd_adult.difficulty_unwinding", label: "How often do you have difficulty unwinding and relaxing when you have time to yourself?"}}
+            difficulty_waiting:       {value: {id: "b2ai:adhd_adult.difficulty_waiting", label: "How often do you have difficulty waiting your turn in situations when turn taking is required?"}}
+            distracted:               {value: {id: "b2ai:adhd_adult.distracted", label: "How often are you distracted by activity or noise around you?"}}
+            fidget:                   {value: {id: "b2ai:adhd_adult.fidget", label: "How often do you fidget or squirm with your hands or feet when you have to sit down for a long time?"}}
+            finish_other_sent:        {value: {id: "b2ai:adhd_adult.finish_other_sent", label: "When you're in a conversation, how often do you find yourself finishing the sentences of the people you are talking to, before they can finish them themselves?"}}
+            interrupt_others:         {value: {id: "b2ai:adhd_adult.interrupt_others", label: "How often do you interrupt others when they are busy?"}}
+            misplace:                 {value: {id: "b2ai:adhd_adult.misplace", label: "How often do you misplace or have difficulty finding things at home or at work?"}}
+            overly_active:            {value: {id: "b2ai:adhd_adult.overly_active", label: "How often do you feel overly active and compelled to do things, like you were driven by a motor?"}}
+            remain_seated:            {value: {id: "b2ai:adhd_adult.remain_seated", label: "How often do you leave your seat in meetings or other situations in which you are expected to remain seated?"}}
+            remembering_appt:         {value: {id: "b2ai:adhd_adult.remembering_appt", label: "How often do you have problems remembering appointments or obligations?"}}
+            restless:                 {value: {id: "b2ai:adhd_adult.restless", label: "How often do you feel restless or fidgety?"}}
+            talking_too_much:         {value: {id: "b2ai:adhd_adult.talking_too_much", label: "How often do you find yourself talking too much when you are in social situations?"}}
+            things_in_order:          {value: {id: "b2ai:adhd_adult.things_in_order", label: "How often do you have difficulty getting things in order when you have to do a task that requires organization?"}}
+            wrapping_up:              {value: {id: "b2ai:adhd_adult.wrapping_up", label: "How often do you have trouble wrapping up the final details of a project, once the challenging parts have been done?"}}
+
+        # The gates: the phenotype an answer asserts. Items not listed here assert nothing.
+        # ASRS Part A scores an item positive only at Often or Very Often (>=3).
+        phenotype:
+          populated_from: item
+          expression_mappings:
+            difficulty_attention: "{'id': 'HP:0000736', 'label': 'Short attention span'} if (slot('score') or 0) >= 3 else None"
+            overly_active:        "{'id': 'HP:0000752', 'label': 'Hyperactivity'} if (slot('score') or 0) >= 3 else None"
+
+        # Shown in the packet beside an asserted phenotype.
+        question:
+          populated_from: item
+          value_mappings:
+            difficulty_attention: "How often do you have difficulty keeping your attention when doing boring/repetitive work"
+            overly_active:        "How often do you feel overly active and compelled to do things, like driven by a motor"
+        rationale:
+          populated_from: item
+          value_mappings:
+            difficulty_attention: >-
+              Derived present from self-reported item
+              b2ai:adhd_adult.difficulty_attention (How often do you have
+              difficulty keeping your attention when doing boring/repetitive work)
+              [skos:broadMatch HP:0000736 Short attention span] when answer >=3,
+              confidence 0.8.
+            overly_active: >-
+              Derived present from self-reported item
+              b2ai:adhd_adult.overly_active (How often do you feel overly active
+              and compelled to do things, like driven by a motor) [skos:broadMatch
+              HP:0000752 Hyperactivity] when answer >=3, confidence 0.8.

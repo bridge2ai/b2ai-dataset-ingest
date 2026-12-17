@@ -1,0 +1,252 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/dsm5_adult/transform
+title: What a DSM-5 answer means
+description: >-
+  Read top to bottom. (1) Reshape each DSM-5 response into one record per answered item. (2)
+  Give each answer its meaning: its score, the b2ai code of its item, and the HPO phenotype it
+  asserts when the item's gate opens. answers.transform.yaml then writes each scored answer
+  into the participant's phenopacket.
+source_schema: {name: voice_dsm5_adult, source_file: dsm5_adult.schema.yaml}
+target_schema: {name: voice_common, source_file: common.schema.yaml}
+
+class_derivations:
+
+  # 1. One record per answered item.
+  - Answers:
+      populated_from: Dsm5AdultResponse
+      slot_derivations:
+        answers:
+          populated_from: participant_id   # needed to load; the pivot is what runs
+          pivot_operation:
+            direction: MELT
+            id_slots: [participant_id, session_id]
+            variable_slot: item
+            value_slot: answer
+            source_slots:
+              - avoiding_situations
+              - drinking_more
+              - feeling_detached
+              - feeling_down
+              - feeling_more_irritated
+              - feeling_nervous
+              - feeling_panic
+              - hearing_things
+              - illness_not_taken_serious
+              - isolated
+              - little_interest
+              - medication_use
+              - memory_issues
+              - no_purpose
+              - q1_happy
+              - q2_self_confident
+              - q3_sleep
+              - q4_talk
+              - q5_active
+              - repeat_acts
+              - self_harm
+              - sleep_quality
+              - sleeping_less
+              - smoking_more
+              - social_phobia_1
+              - social_phobia_10
+              - social_phobia_2
+              - social_phobia_3
+              - social_phobia_4
+              - social_phobia_5
+              - social_phobia_6
+              - social_phobia_7
+              - social_phobia_8
+              - social_phobia_9
+              - someone_hear_thoughts
+              - starting_more_projects
+              - unexplained_aches
+              - unpleasant_thoughts
+
+  # 2. What each answer means.
+  - ScoredAnswer:
+      populated_from: Answer
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'dsm5_adult'"
+        item:
+          populated_from: item
+
+        score:
+          populated_from: answer
+          value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead (a number also as a decimal, 1.0).
+            "0=None (Not at all)": 0
+            "1=Slight (Rare, less than a day or two)": 1
+            "2=Mild (Several days)": 2
+            "3=Moderate (More than half the days)": 3
+            "4=Severe (Nearly every day)": 4
+            "I do not feel happier or more cheerful than usual.": 1
+            "I occasionally feel happier or more cheerful than usual.": 2
+            "I often feel happier or more cheerful than usual.": 3
+            "I feel happier or more cheerful than usual most of the time.": 4
+            "I feel happier or more cheerful than usual all of the time.": 5
+            "I do not feel more self-confident than usual.": 1
+            "I occasionally feel more self-confident than usual.": 2
+            "I often feel more self-confident than usual.": 3
+            "I frequently feel more self-confident than usual.": 4
+            "I feel extremely self-confident all of the time.": 5
+            "I do not need less sleep than usual.": 1
+            "I occasionally need less sleep than usual.": 2
+            "I often need less sleep than usual.": 3
+            "I frequently need less sleep than usual.": 4
+            "I can go all day and all night without any sleep and still not feel tired.": 5
+            "I do not talk more than usual.": 1
+            "I occasionally talk more than usual.": 2
+            "I often talk more than usual.": 3
+            "I frequently talk more than usual.": 4
+            "I talk constantly and cannot be interrupted.": 5
+            "I have not been more active (either socially, sexually, at work, home, or school) than usual.": 1
+            "I have occasionally been more active than usual.": 2
+            "I have often been more active than usual.": 3
+            "I have frequently been more active than usual.": 4
+            "I am constantly more active or on the go all the time.": 5
+            Never: 0
+            Occasionally: 1
+            Half of the time: 2
+            Most of the time: 3
+            All of the time: 4
+            "0": 0
+            "0.0": 0
+            "1": 1
+            "1.0": 1
+            "2": 2
+            "2.0": 2
+            "3": 3
+            "3.0": 3
+            "4": 4
+            "4.0": 4
+            "5": 5
+            "5.0": 5
+
+        # No public code was verified for these items: project-local b2ai codes.
+        assay:
+          populated_from: item
+          value_mappings:
+            avoiding_situations:       {value: {id: "b2ai:dsm5_adult.avoiding_situations", label: "Avoiding situations that make you anxious?"}}
+            drinking_more:             {value: {id: "b2ai:dsm5_adult.drinking_more", label: "Drinking at least 4 drinks of any kind of alcohol in a single day?"}}
+            feeling_detached:          {value: {id: "b2ai:dsm5_adult.feeling_detached", label: "Feeling detached or distant from yourself, your body, your physical surroundings, or your memories?"}}
+            feeling_down:              {value: {id: "b2ai:dsm5_adult.feeling_down", label: "Feeling down, depressed, or hopeless?"}}
+            feeling_more_irritated:    {value: {id: "b2ai:dsm5_adult.feeling_more_irritated", label: "Feeling more irritated, grouchy, or angry than usual?"}}
+            feeling_nervous:           {value: {id: "b2ai:dsm5_adult.feeling_nervous", label: "Feeling nervous, anxious, frightened, worried, or on edge?"}}
+            feeling_panic:             {value: {id: "b2ai:dsm5_adult.feeling_panic", label: "Feeling panic or being frightened?"}}
+            hearing_things:            {value: {id: "b2ai:dsm5_adult.hearing_things", label: "Hearing things other people couldn't hear, such as voices even when no one was around?"}}
+            illness_not_taken_serious: {value: {id: "b2ai:dsm5_adult.illness_not_taken_serious", label: "Feeling that your illnesses are not being taken seriously enough?"}}
+            isolated:                  {value: {id: "b2ai:dsm5_adult.isolated", label: "Not feeling close to other people or enjoying your relationships with them?"}}
+            little_interest:           {value: {id: "b2ai:dsm5_adult.little_interest", label: "Little interest or pleasure in doing things?"}}
+            medication_use:            {value: {id: "b2ai:dsm5_adult.medication_use", label: "Using any of the following medicines ON YOUR OWN, that is, without a doctor's prescription, in greater amounts or longer than prescribed [e.g., painkillers (like Vicodin), stimulants (like Ritalin or Adderall), sedatives or tranquilizers (like sleeping pills or Valium), or drugs like marijuana, cocaine or crack, club drugs (like ecstasy), hallucinogens (like LSD), heroin, inhalants or solvents (like glue), or methamphetamine (like speed)]?"}}
+            memory_issues:             {value: {id: "b2ai:dsm5_adult.memory_issues", label: "Problems with memory (e.g., learning new information) or with location (e.g., finding your way home)?"}}
+            no_purpose:                {value: {id: "b2ai:dsm5_adult.no_purpose", label: "Not knowing who you really are or what you want out of life?"}}
+            q1_happy:                  {value: {id: "b2ai:dsm5_adult.q1_happy", label: "Question 1"}}
+            q2_self_confident:         {value: {id: "b2ai:dsm5_adult.q2_self_confident", label: "Question 2"}}
+            q3_sleep:                  {value: {id: "b2ai:dsm5_adult.q3_sleep", label: "Question 3"}}
+            q4_talk:                   {value: {id: "b2ai:dsm5_adult.q4_talk", label: "Question 4"}}
+            q5_active:                 {value: {id: "b2ai:dsm5_adult.q5_active", label: "Question 5"}}
+            repeat_acts:               {value: {id: "b2ai:dsm5_adult.repeat_acts", label: "Feeling driven to perform certain behaviors or mental acts over and over again?"}}
+            self_harm:                 {value: {id: "b2ai:dsm5_adult.self_harm", label: "Thoughts of actually hurting yourself?"}}
+            sleep_quality:             {value: {id: "b2ai:dsm5_adult.sleep_quality", label: "Problems with sleep that affected your sleep quality over all?"}}
+            sleeping_less:             {value: {id: "b2ai:dsm5_adult.sleeping_less", label: "Sleeping less than usual, but still have a lot of energy?"}}
+            smoking_more:              {value: {id: "b2ai:dsm5_adult.smoking_more", label: "Smoking any cigarettes, a cigar, or pipe, or using snuff or chewing tobacco?"}}
+            social_phobia_1:           {value: {id: "b2ai:dsm5_adult.social_phobia_1", label: "felt moments of sudden terror, fear, or fright in social situations"}}
+            social_phobia_10:          {value: {id: "b2ai:dsm5_adult.social_phobia_10", label: "needed help to cope with social situations (e.g., alcohol or medications, superstitious objects)"}}
+            social_phobia_2:           {value: {id: "b2ai:dsm5_adult.social_phobia_2", label: "felt anxious, worried, or nervous about social situations"}}
+            social_phobia_3:           {value: {id: "b2ai:dsm5_adult.social_phobia_3", label: "had thoughts of being rejected, humiliated, embarrassed, ridiculed, or offending others"}}
+            social_phobia_4:           {value: {id: "b2ai:dsm5_adult.social_phobia_4", label: "felt a racing heart, sweaty, trouble breathing, faint, or shaky in social situations"}}
+            social_phobia_5:           {value: {id: "b2ai:dsm5_adult.social_phobia_5", label: "felt tense muscles, felt on edge or restless, or had trouble relaxing in social situations"}}
+            social_phobia_6:           {value: {id: "b2ai:dsm5_adult.social_phobia_6", label: "avoided, or did not approach or enter, social situations"}}
+            social_phobia_7:           {value: {id: "b2ai:dsm5_adult.social_phobia_7", label: "left social situations early or participated only minimally (e.g., said little, avoided eye contact)"}}
+            social_phobia_8:           {value: {id: "b2ai:dsm5_adult.social_phobia_8", label: "spent a lot of time preparing what to say or how to act in social situations"}}
+            social_phobia_9:           {value: {id: "b2ai:dsm5_adult.social_phobia_9", label: "distracted myself to avoid thinking about social situations"}}
+            someone_hear_thoughts:     {value: {id: "b2ai:dsm5_adult.someone_hear_thoughts", label: "Feeling that someone could hear your thoughts, or that you could hear what another person was thinking?"}}
+            starting_more_projects:    {value: {id: "b2ai:dsm5_adult.starting_more_projects", label: "Starting lots more projects than usual or doing more risky things than usual?"}}
+            unexplained_aches:         {value: {id: "b2ai:dsm5_adult.unexplained_aches", label: "Unexplained aches and pains (e.g., head, back, joints, abdomen, legs)?"}}
+            unpleasant_thoughts:       {value: {id: "b2ai:dsm5_adult.unpleasant_thoughts", label: "Unpleasant thoughts, urges, or images that repeatedly enter your mind?"}}
+
+        # The gates: the phenotype an answer asserts. Items not listed here assert nothing.
+        # DSM-5 Level 1 treats Mild (2) or greater as the threshold for further inquiry, and
+        # Slight (1) for the psychosis domain (hearing_things). On the label, Mild (Several
+        # days) = 2 here is PHQ-9's Several days = 1: this scale has an extra rung at the
+        # bottom. social_phobia_2 is on its own scale, where >=2 is Half of the time.
+        phenotype:
+          populated_from: item
+          expression_mappings:
+            little_interest:   "{'id': 'HP:0012154', 'label': 'Anhedonia'} if (slot('score') or 0) >= 2 else None"
+            feeling_nervous:   "{'id': 'HP:0000739', 'label': 'Anxiety'} if (slot('score') or 0) >= 2 else None"
+            hearing_things:    "{'id': 'HP:0008765', 'label': 'Auditory hallucination'} if (slot('score') or 0) >= 1 else None"
+            memory_issues:     "{'id': 'HP:0100543', 'label': 'Cognitive impairment'} if (slot('score') or 0) >= 2 else None"
+            unexplained_aches: "{'id': 'HP:0012531', 'label': 'Pain'} if (slot('score') or 0) >= 2 else None"
+            repeat_acts:       "{'id': 'HP:0000722', 'label': 'Compulsive behaviors'} if (slot('score') or 0) >= 2 else None"
+            sleep_quality:     "{'id': 'HP:0002360', 'label': 'Sleep disturbance'} if (slot('score') or 0) >= 2 else None"
+            sleeping_less:     "{'id': 'HP:5200276', 'label': 'Decreased need for sleep'} if (slot('score') or 0) >= 2 else None"
+            social_phobia_2:   "{'id': 'HP:6000029', 'label': 'Social anxiety'} if (slot('score') or 0) >= 2 else None"
+
+        # Shown in the packet beside an asserted phenotype.
+        question:
+          populated_from: item
+          value_mappings:
+            little_interest:   "Little interest or pleasure in doing things"
+            feeling_nervous:   "Feeling nervous, anxious, frightened, worried, or on edge"
+            hearing_things:    "Hearing things other people couldn't hear, such as voices when no one was around"
+            memory_issues:     "Problems with memory (learning new information) or with location (finding your way home)"
+            unexplained_aches: "Unexplained aches and pains (e.g., head, back, joints, abdomen, legs)"
+            repeat_acts:       "Feeling driven to perform certain behaviors or mental acts over and over again"
+            sleep_quality:     "Problems with sleep that affected your sleep quality overall"
+            sleeping_less:     "Sleeping less than usual, but still have a lot of energy"
+            social_phobia_2:   "Felt anxious, worried, or nervous about social situations"
+        rationale:
+          populated_from: item
+          value_mappings:
+            little_interest: >-
+              Derived present from self-reported item
+              b2ai:dsm5_adult.little_interest (Little interest or pleasure in
+              doing things) [skos:exactMatch HP:0012154 Anhedonia] when answer
+              >=2, confidence 0.95.
+            feeling_nervous: >-
+              Derived present from self-reported item
+              b2ai:dsm5_adult.feeling_nervous (Feeling nervous, anxious,
+              frightened, worried, or on edge) [skos:exactMatch HP:0000739
+              Anxiety] when answer >=2, confidence 0.95.
+            hearing_things: >-
+              Derived present from self-reported item
+              b2ai:dsm5_adult.hearing_things (Hearing things other people couldn't
+              hear, such as voices when no one was around) [skos:exactMatch
+              HP:0008765 Auditory hallucination] when answer >=1, confidence 0.95.
+            memory_issues: >-
+              Derived present from self-reported item
+              b2ai:dsm5_adult.memory_issues (Problems with memory (learning new
+              information) or with location (finding your way home))
+              [skos:broadMatch HP:0100543 Cognitive impairment] when answer >=2,
+              confidence 0.8.
+            unexplained_aches: >-
+              Derived present from self-reported item
+              b2ai:dsm5_adult.unexplained_aches (Unexplained aches and pains
+              (e.g., head, back, joints, abdomen, legs)) [skos:broadMatch
+              HP:0012531 Pain] when answer >=2, confidence 0.8.
+            repeat_acts: >-
+              Derived present from self-reported item b2ai:dsm5_adult.repeat_acts
+              (Feeling driven to perform certain behaviors or mental acts over and
+              over again) [skos:exactMatch HP:0000722 Compulsive behaviors] when
+              answer >=2, confidence 0.9.
+            sleep_quality: >-
+              Derived present from self-reported item
+              b2ai:dsm5_adult.sleep_quality (Problems with sleep that affected
+              your sleep quality overall) [skos:broadMatch HP:0002360 Sleep
+              disturbance] when answer >=2, confidence 0.8.
+            sleeping_less: >-
+              Derived present from self-reported item
+              b2ai:dsm5_adult.sleeping_less (Sleeping less than usual, but still
+              have a lot of energy) [skos:exactMatch HP:5200276 Decreased need for
+              sleep] when answer >=2, confidence 0.9.
+            social_phobia_2: >-
+              Derived present from self-reported item
+              b2ai:dsm5_adult.social_phobia_2 (Felt anxious, worried, or nervous
+              about social situations) [skos:exactMatch HP:6000029 Social anxiety]
+              when answer >=2, confidence 0.9.

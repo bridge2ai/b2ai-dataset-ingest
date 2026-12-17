@@ -287,6 +287,16 @@ writes one file per participant, so a plain re-run overwrites everyone still in 
 but leaves a stale file behind for anyone who has since dropped out, and the directory
 becomes a silent union of two runs. Pass `--force` to delete the existing set first.
 
+Every packet's `metaData.created`, which Phenopacket v2 requires, is the moment the run
+started, so two runs on the same input differ in that field alone. Give `--created` an
+earlier run's value (`--created 2026-12-15T00:00:00Z`) to rebuild it byte for byte.
+
+To check what was written, `scripts/validate_phenopackets.py <output dir>` (needs the `linkml`
+extra) validates every packet against [linkml-phenopackets](https://pypi.org/project/linkml-phenopackets/),
+Phenopacket v2 in LinkML: structure, types, enums and required fields, not ontology
+semantics. It prints counts and the place of each kind of problem, never a value or a file
+name, so it is safe on the real output too.
+
 #### Restricting to a questionnaire battery
 
 Participants were given different questionnaires, and **every HPO term comes from a

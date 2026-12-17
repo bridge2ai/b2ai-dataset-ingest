@@ -1,0 +1,85 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/vhi10/transform
+title: What a VHI-10 answer means
+description: >-
+  Read top to bottom. (1) Reshape each VHI-10 response into one record per answered item,
+  with the release's total as the last. (2) Give each its meaning: an item's score, or the
+  total's number, and the b2ai code of what it measures. answers.transform.yaml then writes
+  each into the participant's phenopacket. No item asserts a phenotype.
+source_schema: {name: voice_vhi10, source_file: vhi10.schema.yaml}
+target_schema: {name: voice_common, source_file: common.schema.yaml}
+
+class_derivations:
+
+  # 1. One record per answered item; the total comes last, as in the release.
+  - Answers:
+      populated_from: Vhi10Response
+      slot_derivations:
+        answers:
+          populated_from: participant_id   # needed to load; the pivot is what runs
+          pivot_operation:
+            direction: MELT
+            id_slots: [participant_id, session_id]
+            variable_slot: item
+            value_slot: answer
+            source_slots:
+              - voice_difficult_hear
+              - tough_to_understand
+              - voice_restrict_social
+              - left_out_convo
+              - voice_lose_income
+              - strain_voice
+              - voice_clarity
+              - voice_upsetting
+              - voice_handicapped
+              - ask_whats_wrong_voice
+              - vhi_10_calc_score
+
+  # 2. What each answer means.
+  - ScoredAnswer:
+      populated_from: Answer
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'vhi10'"
+        item:
+          populated_from: item
+
+        score:
+          populated_from: answer
+          value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead. The codes are words, so the score is the position.
+            Never: 0
+            Almost Never: 1
+            Sometimes: 2
+            Almost Always: 3
+            Always: 4
+            never: 0
+            almostNever: 1
+            sometimes: 2
+            almostAlways: 3
+            always: 4
+        # The total is not an answer on the scale: it is the number the release computed.
+        number:
+          populated_from: item
+          expression_mappings:
+            vhi_10_calc_score: "float(answer) if is_numeric(answer) else None"
+
+        # No public code exists for VHI-10 or its items: project-local b2ai codes.
+        assay:
+          populated_from: item
+          value_mappings:
+            voice_difficult_hear:  {value: {id: "b2ai:vhi10.voice_difficult_hear", label: My voice makes it difficult for people to hear me}}
+            tough_to_understand:   {value: {id: "b2ai:vhi10.tough_to_understand", label: People have difficulty understanding me in a noisy room}}
+            voice_restrict_social: {value: {id: "b2ai:vhi10.voice_restrict_social", label: My voice difficulties restrict personal and social life}}
+            left_out_convo:        {value: {id: "b2ai:vhi10.left_out_convo", label: I feel left out of conversations because of my voice}}
+            voice_lose_income:     {value: {id: "b2ai:vhi10.voice_lose_income", label: My voice problem causes me to lose income}}
+            strain_voice:          {value: {id: "b2ai:vhi10.strain_voice", label: I feel as though I have to strain to produce voice}}
+            voice_clarity:         {value: {id: "b2ai:vhi10.voice_clarity", label: The clarity of my voice is unpredictable}}
+            voice_upsetting:       {value: {id: "b2ai:vhi10.voice_upsetting", label: My voice problem upsets me}}
+            voice_handicapped:     {value: {id: "b2ai:vhi10.voice_handicapped", label: My voice makes me feel handicapped}}
+            ask_whats_wrong_voice: {value: {id: "b2ai:vhi10.ask_whats_wrong_voice", label: "People ask, what is wrong with your voice?"}}
+            vhi_10_calc_score:     {value: {id: "b2ai:vhi10.total", label: Voice Handicap Index-10 total score}}

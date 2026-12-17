@@ -49,6 +49,14 @@ hpo = [
 clustering = [
     "stratiphy>=0.5.1",
 ]
+# The LinkML-native transform under linkml/ (docs/plans/0003): linkml-map runs the
+# hand-written specs and linkml-phenopackets is the schema they write into (Phenopacket v2
+# in LinkML). Pinned exactly, because a linkml-map release can change what a spec produces
+# and the parity tests are the only thing that would notice.
+linkml = [
+    "linkml-map==0.6.2",
+    "linkml-phenopackets==0.2.0",
+]
 
 [dependency-groups]
 dev = [

@@ -1,0 +1,125 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/dyspnea_index/transform
+title: What a Dyspnea Index answer means
+description: >-
+  Read top to bottom. (1) Reshape each Dyspnea Index response into one record per answered
+  item. (2) Give each answer its meaning: its score, the b2ai code of its item, and the HPO
+  phenotype it asserts when the item's gate opens. answers.transform.yaml then writes each
+  scored answer into the participant's phenopacket.
+source_schema: {name: voice_dyspnea_index, source_file: dyspnea_index.schema.yaml}
+target_schema: {name: voice_common, source_file: common.schema.yaml}
+
+class_derivations:
+
+  # 1. One record per answered item.
+  - Answers:
+      populated_from: DyspneaIndexResponse
+      slot_derivations:
+        answers:
+          populated_from: participant_id   # needed to load; the pivot is what runs
+          pivot_operation:
+            direction: MELT
+            id_slots: [participant_id, session_id]
+            variable_slot: item
+            value_slot: answer
+            source_slots:
+              - di_air_in
+              - di_breathing_stresses_me
+              - di_breathing_worse_stress
+              - di_effort_breathe
+              - di_exercise
+              - di_restrict_personal_social_life
+              - di_sound_breathing_in
+              - di_strain
+              - di_tightness_throat
+              - di_weather_changes
+
+  # 2. What each answer means.
+  - ScoredAnswer:
+      populated_from: Answer
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'dyspnea_index'"
+        item:
+          populated_from: item
+
+        score:
+          populated_from: answer
+          value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead (a number also as a decimal, 1.0).
+            Never: 0
+            Almost never: 1
+            Sometimes: 2
+            Almost always: 3
+            Always: 4
+            never: 0
+            almostNever: 1
+            sometimes: 2
+            almostAlways: 3
+            always: 4
+
+        # No public code was verified for these items: project-local b2ai codes.
+        assay:
+          populated_from: item
+          value_mappings:
+            di_air_in:                        {value: {id: "b2ai:dyspnea_index.di_air_in", label: "I have trouble getting air in"}}
+            di_breathing_stresses_me:         {value: {id: "b2ai:dyspnea_index.di_breathing_stresses_me", label: "My breathing problem makes me feel stressed"}}
+            di_breathing_worse_stress:        {value: {id: "b2ai:dyspnea_index.di_breathing_worse_stress", label: "My breathing gets worse with stress"}}
+            di_effort_breathe:                {value: {id: "b2ai:dyspnea_index.di_effort_breathe", label: "It takes more effort to breathe than it used to"}}
+            di_exercise:                      {value: {id: "b2ai:dyspnea_index.di_exercise", label: "My shortness of breath gets worse with exercise or physical activity"}}
+            di_restrict_personal_social_life: {value: {id: "b2ai:dyspnea_index.di_restrict_personal_social_life", label: "My breathing problem causes me to restrict my personal and social life"}}
+            di_sound_breathing_in:            {value: {id: "b2ai:dyspnea_index.di_sound_breathing_in", label: "I make sound/noise breathing in"}}
+            di_strain:                        {value: {id: "b2ai:dyspnea_index.di_strain", label: "I have to strain to breathe"}}
+            di_tightness_throat:              {value: {id: "b2ai:dyspnea_index.di_tightness_throat", label: "I feel tightness in my throat when I am having my breathing problem"}}
+            di_weather_changes:               {value: {id: "b2ai:dyspnea_index.di_weather_changes", label: "Changes in the weather affect my breathing problem"}}
+
+        # The gates: the phenotype an answer asserts. Items not listed here assert nothing.
+        # 0-4 frequency scale; >=2 is Sometimes or more.
+        phenotype:
+          populated_from: item
+          expression_mappings:
+            di_air_in:             "{'id': 'HP:0002094', 'label': 'Dyspnea'} if (slot('score') or 0) >= 2 else None"
+            di_effort_breathe:     "{'id': 'HP:0002094', 'label': 'Dyspnea'} if (slot('score') or 0) >= 2 else None"
+            di_exercise:           "{'id': 'HP:0002875', 'label': 'Exertional dyspnea'} if (slot('score') or 0) >= 2 else None"
+            di_sound_breathing_in: "{'id': 'HP:0010307', 'label': 'Stridor'} if (slot('score') or 0) >= 2 else None"
+            di_strain:             "{'id': 'HP:0002094', 'label': 'Dyspnea'} if (slot('score') or 0) >= 2 else None"
+
+        # Shown in the packet beside an asserted phenotype.
+        question:
+          populated_from: item
+          value_mappings:
+            di_air_in:             "I have trouble getting air in"
+            di_effort_breathe:     "It takes more effort to breathe than it used to"
+            di_exercise:           "Shortness of breath worse with exercise"
+            di_sound_breathing_in: "I make sound/noise breathing in"
+            di_strain:             "I have to strain to breathe"
+        rationale:
+          populated_from: item
+          value_mappings:
+            di_air_in: >-
+              Derived present from self-reported item b2ai:dyspnea_index.di_air_in
+              (I have trouble getting air in) [skos:broadMatch HP:0002094 Dyspnea]
+              when answer >=2, confidence 0.8.
+            di_effort_breathe: >-
+              Derived present from self-reported item
+              b2ai:dyspnea_index.di_effort_breathe (It takes more effort to
+              breathe than it used to) [skos:broadMatch HP:0002094 Dyspnea] when
+              answer >=2, confidence 0.8.
+            di_exercise: >-
+              Derived present from self-reported item
+              b2ai:dyspnea_index.di_exercise (Shortness of breath worse with
+              exercise) [skos:exactMatch HP:0002875 Exertional dyspnea] when
+              answer >=2, confidence 0.95.
+            di_sound_breathing_in: >-
+              Derived present from self-reported item
+              b2ai:dyspnea_index.di_sound_breathing_in (I make sound/noise
+              breathing in) [skos:exactMatch HP:0010307 Stridor] when answer >=2,
+              confidence 0.95.
+            di_strain: >-
+              Derived present from self-reported item b2ai:dyspnea_index.di_strain
+              (I have to strain to breathe) [skos:broadMatch HP:0002094 Dyspnea]
+              when answer >=2, confidence 0.8.

@@ -1,0 +1,136 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/phq9/transform
+title: What a PHQ-9 answer means
+description: >-
+  Read top to bottom. (1) Reshape each PHQ-9 response into one record per answered item.
+  (2) Give each answer its meaning: its score, the LOINC question it answers, and the HPO
+  phenotype it asserts when the item's gate opens. answers.transform.yaml then writes each
+  scored answer into the participant's phenopacket.
+source_schema: {name: voice_phq9, source_file: phq9.schema.yaml}
+target_schema: {name: voice_common, source_file: common.schema.yaml}
+
+class_derivations:
+
+  # 1. One record per answered item.
+  - Answers:
+      populated_from: Phq9Response
+      slot_derivations:
+        answers:
+          # linkml-map needs some populated_from here or it fails to load the spec; the
+          # pivot is what runs.
+          populated_from: participant_id
+          pivot_operation:
+            direction: MELT
+            id_slots: [participant_id, session_id]
+            variable_slot: item
+            value_slot: answer
+            source_slots:
+              - no_interest
+              - feeling_depressed
+              - trouble_sleeping
+              - no_energy
+              - no_appetite
+              - feeling_bad_self
+              - trouble_concentrate
+              - move_speak_slow
+              - thoughts_death
+              - hard_to_work
+
+  # 2. What each answer means.
+  - ScoredAnswer:
+      populated_from: Answer
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'phq9'"
+        item:
+          populated_from: item
+
+        score:
+          populated_from: answer
+          value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead (a number also as a decimal, 1.0).
+            Not at all: 0
+            Several days: 1
+            More than half the days: 2
+            Nearly every day: 3
+            Not difficult at all: 0          # item 10 (hard_to_work) has its own scale
+            Somewhat difficult: 1
+            Very difficult: 2
+            Extremely difficult: 3
+            "0": 0
+            "0.0": 0
+            "1": 1
+            "1.0": 1
+            "2": 2
+            "2.0": 2
+            "3": 3
+            "3.0": 3
+
+        assay:
+          populated_from: item
+          value_mappings:
+            no_interest:         {value: {id: "LOINC:44250-9", label: Little interest or pleasure in doing things}}
+            feeling_depressed:   {value: {id: "LOINC:44255-8", label: "Feeling down, depressed, or hopeless"}}
+            trouble_sleeping:    {value: {id: "LOINC:44259-0", label: "Trouble falling or staying asleep, or sleeping too much"}}
+            no_energy:           {value: {id: "LOINC:44254-1", label: Feeling tired or having little energy}}
+            no_appetite:         {value: {id: "LOINC:44251-7", label: Poor appetite or overeating}}
+            feeling_bad_self:    {value: {id: "LOINC:44258-2", label: "Feeling bad about yourself, or that you are a failure"}}
+            trouble_concentrate: {value: {id: "LOINC:44252-5", label: Trouble concentrating on things}}
+            move_speak_slow:     {value: {id: "LOINC:44253-3", label: "Moving or speaking slowly, or being fidgety or restless"}}
+            thoughts_death:      {value: {id: "LOINC:44260-8", label: "Thoughts that you would be better off dead, or of hurting yourself"}}
+            hard_to_work:        {value: {id: "LOINC:69722-7", label: How difficult have these problems made it to work / cope}}
+
+        # The gates: the phenotype an answer asserts. Items not listed here assert nothing.
+        # >=1 is at least Several days.
+        phenotype:
+          populated_from: item
+          expression_mappings:
+            no_interest:         "{'id': 'HP:0012154', 'label': 'Anhedonia'} if (slot('score') or 0) >= 1 else None"
+            feeling_depressed:   "{'id': 'HP:5200273', 'label': 'Pathological sadness'} if (slot('score') or 0) >= 1 else None"
+            trouble_sleeping:    "{'id': 'HP:0002360', 'label': 'Sleep disturbance'} if (slot('score') or 0) >= 1 else None"
+            no_energy:           "{'id': 'HP:0012378', 'label': 'Fatigue'} if (slot('score') or 0) >= 1 else None"
+            no_appetite:         "{'id': 'HP:0100738', 'label': 'Abnormal eating behavior'} if (slot('score') or 0) >= 1 else None"
+            trouble_concentrate: "{'id': 'HP:0031987', 'label': 'Diminished ability to concentrate'} if (slot('score') or 0) >= 1 else None"
+
+        # Shown in the packet beside an asserted phenotype.
+        question:
+          populated_from: item
+          value_mappings:
+            no_interest:         Little interest or pleasure in doing things
+            feeling_depressed:   Feeling down, depressed, or hopeless
+            trouble_sleeping:    Trouble falling/staying asleep, or sleeping too much
+            no_energy:           Feeling tired or having little energy
+            no_appetite:         Poor appetite or overeating
+            trouble_concentrate: Trouble concentrating on things, such as reading the newspaper or watching television
+        rationale:
+          populated_from: item
+          value_mappings:
+            no_interest: >-
+              Derived present from self-reported item b2ai:phq9.no_interest (Little interest or
+              pleasure in doing things) [skos:exactMatch HP:0012154 Anhedonia] when answer >=1,
+              confidence 0.95.
+            feeling_depressed: >-
+              Derived present from self-reported item b2ai:phq9.feeling_depressed (Feeling down,
+              depressed, or hopeless) [skos:exactMatch HP:5200273 Pathological sadness] when
+              answer >=1, confidence 0.95.
+            trouble_sleeping: >-
+              Derived present from self-reported item b2ai:phq9.trouble_sleeping (Trouble
+              falling/staying asleep, or sleeping too much) [skos:broadMatch HP:0002360 Sleep
+              disturbance] when answer >=1, confidence 0.8.
+            no_energy: >-
+              Derived present from self-reported item b2ai:phq9.no_energy (Feeling tired or
+              having little energy) [skos:exactMatch HP:0012378 Fatigue] when answer >=1,
+              confidence 0.95.
+            no_appetite: >-
+              Derived present from self-reported item b2ai:phq9.no_appetite (Poor appetite or
+              overeating) [skos:broadMatch HP:0100738 Abnormal eating behavior] when answer >=1,
+              confidence 0.8.
+            trouble_concentrate: >-
+              Derived present from self-reported item b2ai:phq9.trouble_concentrate (Trouble
+              concentrating on things, such as reading the newspaper or watching television)
+              [skos:exactMatch HP:0031987 Diminished ability to concentrate] when answer >=1,
+              confidence 0.95.

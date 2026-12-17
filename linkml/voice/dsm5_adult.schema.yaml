@@ -1,0 +1,372 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/dsm5_adult
+name: voice_dsm5_adult
+title: DSM-5 adult questionnaire (questionnaire/dsm5_adult.tsv)
+description: >-
+  The DSM-5 Level 1 Cross-Cutting Symptom Measure (adult) and its follow-up scales, as the
+  Bridge2AI-Voice release delivers them in one table: one row per participant session, one
+  column per item. Three kinds of answer scale live in it: the 23 Level 1 items, 0 to 4;
+  q1_happy to q5_active, the Altman Self-Rating Mania Scale, each with its own five statements
+  and coded 1 to 5 here (not the instrument's own 0 to 4); and social_phobia_1 to
+  social_phobia_10, social-anxiety severity, 0 to 4. No public code was verified for the
+  instrument or its items, so each item is identified by its project-local b2ai code, the
+  slot_uri, as a documented stopgap.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  b2ai: https://github.com/sujaypatil96/b2ai-dataset-ingest#
+  HP: http://purl.obolibrary.org/obo/HP_
+default_prefix: b2ai
+default_range: string
+imports:
+  - linkml:types
+  - common.schema
+
+classes:
+
+  Dsm5AdultResponse:
+    description: >-
+      One DSM-5 response. Rows with the same participant and session are one response, and
+      a later answer replaces an earlier one.
+    annotations:
+      source_table: questionnaire/dsm5_adult.tsv
+    unique_keys:
+      response:
+        unique_key_slots: [participant_id, session_id]
+    is_a: QuestionnaireResponse
+    slot_usage:
+      session_id:
+        aliases: [dsm_5_session_id]
+      duration:
+        aliases: [dsm_5_duration]
+    attributes:
+      avoiding_situations:
+        title: "Avoiding situations that make you anxious?"
+        slot_uri: b2ai:dsm5_adult.avoiding_situations
+        range: Dsm5Severity
+      drinking_more:
+        title: "Drinking at least 4 drinks of any kind of alcohol in a single day?"
+        slot_uri: b2ai:dsm5_adult.drinking_more
+        range: Dsm5Severity
+      feeling_detached:
+        title: "Feeling detached or distant from yourself, your body, your physical surroundings, or your memories?"
+        slot_uri: b2ai:dsm5_adult.feeling_detached
+        range: Dsm5Severity
+        narrow_mappings: [HP:5200217, HP:5200218]
+        comments:
+          - >-
+            HP:5200217 Depersonalization: manual curation, confidence 0.75. Item
+            conflates two dissociative phenomena; this mapping is detachment from
+            yourself or your body, which is Depersonalization (clinical review,
+            2026-08-24). Ungated: an endorsement cannot say which sense was meant.
+          - >-
+            HP:5200218 Derealization: manual curation, confidence 0.75. Item
+            conflates two dissociative phenomena; this mapping is detachment from
+            your surroundings, which is Derealization (added on clinical review,
+            2026-08-24). Ungated: an endorsement cannot say which sense was meant.
+      feeling_down:
+        title: "Feeling down, depressed, or hopeless?"
+        slot_uri: b2ai:dsm5_adult.feeling_down
+        range: Dsm5Severity
+        related_mappings: [HP:5200273]
+        comments:
+          - >-
+            HP:5200273 Pathological sadness: manual curation, confidence 0.6.
+            'Feeling down, depressed, or hopeless' is a normal-range mood
+            descriptor, whereas HP:5200273 requires sadness 'excessive in intensity,
+            duration, or resistance to self-regulation'; neither subsumes the other
+            (clinical review, 2026-08-24). Ungated: a relatedMatch cannot support a
+            present assertion.
+      feeling_more_irritated:
+        title: "Feeling more irritated, grouchy, or angry than usual?"
+        slot_uri: b2ai:dsm5_adult.feeling_more_irritated
+        range: Dsm5Severity
+        narrow_mappings: [HP:0000737, HP:0031473]
+        comments:
+          - >-
+            HP:0000737 Irritability: manual curation, confidence 0.75. Item
+            conflates irritation/grouchiness and anger; this mapping is the
+            irritation sense ('Grumpy'/'Cranky' are exact synonyms of Irritability).
+            Not asserted from the answer.
+          - >-
+            HP:0031473 Anger: manual curation, confidence 0.75. Item conflates
+            irritation/grouchiness and anger; this mapping is the anger sense. Not
+            asserted from the answer.
+      feeling_nervous:
+        title: "Feeling nervous, anxious, frightened, worried, or on edge?"
+        slot_uri: b2ai:dsm5_adult.feeling_nervous
+        range: Dsm5Severity
+        exact_mappings: [HP:0000739]
+        comments:
+          - >-
+            HP:0000739 Anxiety: manual curation, confidence 0.95. Harmonized with
+            phq9/gad7 on the answer LABEL not the integer: dsm5_adult has an extra
+            rung at the bottom, so its 'Mild (Several days)'=2 is the same severity
+            as phq9's 'Several days'=1.
+      feeling_panic:
+        title: "Feeling panic or being frightened?"
+        slot_uri: b2ai:dsm5_adult.feeling_panic
+        range: Dsm5Severity
+        related_mappings: [HP:0025269]
+        comments:
+          - >-
+            HP:0025269 Panic attack: manual curation, confidence 0.6. 'Feeling panic
+            or being frightened' is not a Panic attack, which HPO defines as a
+            discrete episode of intense fear with somatic features (clinical review,
+            2026-08-24). Ungated: a relatedMatch cannot support a present assertion.
+      hearing_things:
+        title: "Hearing things other people couldn't hear, such as voices even when no one was around?"
+        slot_uri: b2ai:dsm5_adult.hearing_things
+        range: Dsm5Severity
+        exact_mappings: [HP:0008765]
+        comments:
+          - >-
+            HP:0008765 Auditory hallucination: manual curation, confidence 0.95.
+      illness_not_taken_serious:
+        title: "Feeling that your illnesses are not being taken seriously enough?"
+        slot_uri: b2ai:dsm5_adult.illness_not_taken_serious
+        range: Dsm5Severity
+      isolated:
+        title: "Not feeling close to other people or enjoying your relationships with them?"
+        slot_uri: b2ai:dsm5_adult.isolated
+        range: Dsm5Severity
+      little_interest:
+        title: "Little interest or pleasure in doing things?"
+        slot_uri: b2ai:dsm5_adult.little_interest
+        range: Dsm5Severity
+        exact_mappings: [HP:0012154]
+        comments:
+          - >-
+            HP:0012154 Anhedonia: manual curation, confidence 0.95. Harmonized with
+            phq9/gad7 on the answer LABEL not the integer: dsm5_adult has an extra
+            rung at the bottom, so its 'Mild (Several days)'=2 is the same severity
+            as phq9's 'Several days'=1.
+      medication_use:
+        title: "Using any of the following medicines ON YOUR OWN, that is, without a doctor's prescription, in greater amounts or longer than prescribed [e.g., painkillers (like Vicodin), stimulants (like Ritalin or Adderall), sedatives or tranquilizers (like sleeping pills or Valium), or drugs like marijuana, cocaine or crack, club drugs (like ecstasy), hallucinogens (like LSD), heroin, inhalants or solvents (like glue), or methamphetamine (like speed)]?"
+        slot_uri: b2ai:dsm5_adult.medication_use
+        range: Dsm5Severity
+      memory_issues:
+        title: "Problems with memory (e.g., learning new information) or with location (e.g., finding your way home)?"
+        slot_uri: b2ai:dsm5_adult.memory_issues
+        range: Dsm5Severity
+        broad_mappings: [HP:0100543]
+        comments:
+          - >-
+            HP:0100543 Cognitive impairment: manual curation, confidence 0.8. Item
+            conflates memory and spatial orientation ('finding your way home') in
+            one yes/no answer, so the memory-specific HP:0002354 overstates it; HPO
+            has no topographical/spatial-disorientation term (nearest are Left-right
+            disorientation, Impaired visuospatial constructive cognition, Confusion
+            - none is wayfinding), so a per-sense split would drop the location
+            facet. Cognitive impairment subsumes both and its own definition names
+            'learning new things'.
+      no_purpose:
+        title: "Not knowing who you really are or what you want out of life?"
+        slot_uri: b2ai:dsm5_adult.no_purpose
+        range: Dsm5Severity
+      q1_happy:
+        title: "Question 1"
+        slot_uri: b2ai:dsm5_adult.q1_happy
+        range: AsrmCheerful
+      q2_self_confident:
+        title: "Question 2"
+        slot_uri: b2ai:dsm5_adult.q2_self_confident
+        range: AsrmSelfConfident
+      q3_sleep:
+        title: "Question 3"
+        slot_uri: b2ai:dsm5_adult.q3_sleep
+        range: AsrmSleep
+      q4_talk:
+        title: "Question 4"
+        slot_uri: b2ai:dsm5_adult.q4_talk
+        range: AsrmTalk
+      q5_active:
+        title: "Question 5"
+        slot_uri: b2ai:dsm5_adult.q5_active
+        range: AsrmActive
+      repeat_acts:
+        title: "Feeling driven to perform certain behaviors or mental acts over and over again?"
+        slot_uri: b2ai:dsm5_adult.repeat_acts
+        range: Dsm5Severity
+        exact_mappings: [HP:0000722]
+        comments:
+          - >-
+            HP:0000722 Compulsive behaviors: manual curation, confidence 0.9.
+            Compulsions.
+      self_harm:
+        title: "Thoughts of actually hurting yourself?"
+        slot_uri: b2ai:dsm5_adult.self_harm
+        range: Dsm5Severity
+      sleep_quality:
+        title: "Problems with sleep that affected your sleep quality over all?"
+        slot_uri: b2ai:dsm5_adult.sleep_quality
+        range: Dsm5Severity
+        broad_mappings: [HP:0002360]
+        comments:
+          - >-
+            HP:0002360 Sleep disturbance: manual curation, confidence 0.8.
+            Harmonized with phq9/gad7 on the answer LABEL not the integer:
+            dsm5_adult has an extra rung at the bottom, so its 'Mild (Several
+            days)'=2 is the same severity as phq9's 'Several days'=1.
+      sleeping_less:
+        title: "Sleeping less than usual, but still have a lot of energy?"
+        slot_uri: b2ai:dsm5_adult.sleeping_less
+        range: Dsm5Severity
+        exact_mappings: [HP:5200276]
+        comments:
+          - >-
+            HP:5200276 Decreased need for sleep: manual curation, confidence 0.9.
+            Manic-type reduced sleep need.
+      smoking_more:
+        title: "Smoking any cigarettes, a cigar, or pipe, or using snuff or chewing tobacco?"
+        slot_uri: b2ai:dsm5_adult.smoking_more
+        range: Dsm5Severity
+      social_phobia_1:
+        title: "felt moments of sudden terror, fear, or fright in social situations"
+        slot_uri: b2ai:dsm5_adult.social_phobia_1
+        range: SocialAnxietyFrequency
+      social_phobia_10:
+        title: "needed help to cope with social situations (e.g., alcohol or medications, superstitious objects)"
+        slot_uri: b2ai:dsm5_adult.social_phobia_10
+        range: SocialAnxietyFrequency
+      social_phobia_2:
+        title: "felt anxious, worried, or nervous about social situations"
+        slot_uri: b2ai:dsm5_adult.social_phobia_2
+        range: SocialAnxietyFrequency
+        exact_mappings: [HP:6000029]
+        comments:
+          - >-
+            HP:6000029 Social anxiety: manual curation, confidence 0.9.
+            Representative of the DSM-5 social-phobia cluster (social_phobia_1..10
+            redundant).
+      social_phobia_3:
+        title: "had thoughts of being rejected, humiliated, embarrassed, ridiculed, or offending others"
+        slot_uri: b2ai:dsm5_adult.social_phobia_3
+        range: SocialAnxietyFrequency
+      social_phobia_4:
+        title: "felt a racing heart, sweaty, trouble breathing, faint, or shaky in social situations"
+        slot_uri: b2ai:dsm5_adult.social_phobia_4
+        range: SocialAnxietyFrequency
+      social_phobia_5:
+        title: "felt tense muscles, felt on edge or restless, or had trouble relaxing in social situations"
+        slot_uri: b2ai:dsm5_adult.social_phobia_5
+        range: SocialAnxietyFrequency
+      social_phobia_6:
+        title: "avoided, or did not approach or enter, social situations"
+        slot_uri: b2ai:dsm5_adult.social_phobia_6
+        range: SocialAnxietyFrequency
+      social_phobia_7:
+        title: "left social situations early or participated only minimally (e.g., said little, avoided eye contact)"
+        slot_uri: b2ai:dsm5_adult.social_phobia_7
+        range: SocialAnxietyFrequency
+      social_phobia_8:
+        title: "spent a lot of time preparing what to say or how to act in social situations"
+        slot_uri: b2ai:dsm5_adult.social_phobia_8
+        range: SocialAnxietyFrequency
+      social_phobia_9:
+        title: "distracted myself to avoid thinking about social situations"
+        slot_uri: b2ai:dsm5_adult.social_phobia_9
+        range: SocialAnxietyFrequency
+      someone_hear_thoughts:
+        title: "Feeling that someone could hear your thoughts, or that you could hear what another person was thinking?"
+        slot_uri: b2ai:dsm5_adult.someone_hear_thoughts
+        range: Dsm5Severity
+        narrow_mappings: [HP:0025777]
+        comments:
+          - >-
+            HP:0025777 Thought broadcasting: manual curation, confidence 0.75. Item
+            conflates two thought-alienation phenomena; this mapping is the outbound
+            sense ('someone could hear your thoughts'), which HPO defines as the
+            belief that everyone knows what you are thinking. Was broadMatch to the
+            parent HP:5200419, whose definition is a delusion of control and
+            describes neither sense. Not asserted from the answer.
+      starting_more_projects:
+        title: "Starting lots more projects than usual or doing more risky things than usual?"
+        slot_uri: b2ai:dsm5_adult.starting_more_projects
+        range: Dsm5Severity
+      unexplained_aches:
+        title: "Unexplained aches and pains (e.g., head, back, joints, abdomen, legs)?"
+        slot_uri: b2ai:dsm5_adult.unexplained_aches
+        range: Dsm5Severity
+        broad_mappings: [HP:0012531]
+        comments:
+          - >-
+            HP:0012531 Pain: manual curation, confidence 0.8. Unexplained
+            aches/pains at multiple sites; generic Pain subsumes them.
+      unpleasant_thoughts:
+        title: "Unpleasant thoughts, urges, or images that repeatedly enter your mind?"
+        slot_uri: b2ai:dsm5_adult.unpleasant_thoughts
+        range: Dsm5Severity
+
+enums:
+
+  Dsm5Severity:
+    description: >-
+      The DSM-5 Level 1 scale: how much the problem bothered the participant, scored 0
+      (None) to 4 (Severe).
+    permissible_values:
+      "0=None (Not at all)": {}
+      "1=Slight (Rare, less than a day or two)": {}
+      "2=Mild (Several days)": {}
+      "3=Moderate (More than half the days)": {}
+      "4=Severe (Nearly every day)": {}
+
+  AsrmCheerful:
+    description: >-
+      Altman Self-Rating Mania Scale, item 1 (q1_happy): five statements, coded 1 to 5.
+    permissible_values:
+      "I do not feel happier or more cheerful than usual.": {}
+      "I occasionally feel happier or more cheerful than usual.": {}
+      "I often feel happier or more cheerful than usual.": {}
+      "I feel happier or more cheerful than usual most of the time.": {}
+      "I feel happier or more cheerful than usual all of the time.": {}
+
+  AsrmSelfConfident:
+    description: >-
+      Altman Self-Rating Mania Scale, item 2 (q2_self_confident): five statements, coded 1
+      to 5.
+    permissible_values:
+      "I do not feel more self-confident than usual.": {}
+      "I occasionally feel more self-confident than usual.": {}
+      "I often feel more self-confident than usual.": {}
+      "I frequently feel more self-confident than usual.": {}
+      "I feel extremely self-confident all of the time.": {}
+
+  AsrmSleep:
+    description: >-
+      Altman Self-Rating Mania Scale, item 3 (q3_sleep): five statements, coded 1 to 5.
+    permissible_values:
+      "I do not need less sleep than usual.": {}
+      "I occasionally need less sleep than usual.": {}
+      "I often need less sleep than usual.": {}
+      "I frequently need less sleep than usual.": {}
+      "I can go all day and all night without any sleep and still not feel tired.": {}
+
+  AsrmTalk:
+    description: >-
+      Altman Self-Rating Mania Scale, item 4 (q4_talk): five statements, coded 1 to 5.
+    permissible_values:
+      "I do not talk more than usual.": {}
+      "I occasionally talk more than usual.": {}
+      "I often talk more than usual.": {}
+      "I frequently talk more than usual.": {}
+      "I talk constantly and cannot be interrupted.": {}
+
+  AsrmActive:
+    description: >-
+      Altman Self-Rating Mania Scale, item 5 (q5_active): five statements, coded 1 to 5.
+    permissible_values:
+      "I have not been more active (either socially, sexually, at work, home, or school) than usual.": {}
+      "I have occasionally been more active than usual.": {}
+      "I have often been more active than usual.": {}
+      "I have frequently been more active than usual.": {}
+      "I am constantly more active or on the go all the time.": {}
+
+  SocialAnxietyFrequency:
+    description: >-
+      The social-anxiety severity scale: how often, scored 0 (Never) to 4 (All of the
+      time).
+    permissible_values:
+      Never: {}
+      Occasionally: {}
+      Half of the time: {}
+      Most of the time: {}
+      All of the time: {}

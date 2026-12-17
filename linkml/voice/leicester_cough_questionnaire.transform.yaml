@@ -1,0 +1,135 @@
+id: https://w3id.org/bridge2ai/b2ai-dataset-ingest/voice/leicester_cough_questionnaire/transform
+title: What a Leicester Cough Questionnaire answer means
+description: >-
+  Read top to bottom. (1) Reshape each Leicester Cough Questionnaire response into one record
+  per answered item. (2) Give each answer its meaning: its score, the b2ai code of its item,
+  and the HPO phenotype it asserts when the item's gate opens. answers.transform.yaml then
+  writes each scored answer into the participant's phenopacket.
+source_schema: {name: voice_leicester_cough_questionnaire, source_file: leicester_cough_questionnaire.schema.yaml}
+target_schema: {name: voice_common, source_file: common.schema.yaml}
+
+class_derivations:
+
+  # 1. One record per answered item.
+  - Answers:
+      populated_from: LeicesterCoughResponse
+      slot_derivations:
+        answers:
+          populated_from: participant_id   # needed to load; the pivot is what runs
+          pivot_operation:
+            direction: MELT
+            id_slots: [participant_id, session_id]
+            variable_slot: item
+            value_slot: answer
+            source_slots:
+              - lcq_anxious
+              - lcq_bout
+              - lcq_chest_stomach_pains
+              - lcq_embarrassed
+              - lcq_energy
+              - lcq_exposure_paint
+              - lcq_fed_up
+              - lcq_felt_in_control
+              - lcq_frustrated
+              - lcq_hoarse_voice
+              - lcq_interfere_job
+              - lcq_interfere_life
+              - lcq_interrupt_conversation
+              - lcq_other_people
+              - lcq_partner
+              - lcq_serious_illness
+              - lcq_sleep
+              - lcq_sputum_phlegm
+              - lcq_tired
+
+  # 2. What each answer means.
+  - ScoredAnswer:
+      populated_from: Answer
+      slot_derivations:
+        participant_id:
+          populated_from: participant_id
+        session_id:
+          populated_from: session_id
+        instrument:
+          expr: "'leicester_cough_questionnaire'"
+        item:
+          populated_from: item
+
+        score:
+          populated_from: answer
+          value_mappings:
+            # Each answer as the data dictionary labels it, then as its code, which some
+            # exports carry instead (a number also as a decimal, 1.0).
+            None of the time: 0
+            Hardly any of the time: 1
+            A little of the time: 2
+            Some of the time: 3
+            A good bit of the time: 4
+            Most of the time: 5
+            All of the time: 6
+            noneOfTheTime: 0
+            hardlyAnyOfTheTime: 1
+            aLittleOfTheTime: 2
+            someOfTheTime: 3
+            aGoodBitOfTheTime: 4
+            mostOfTheTime: 5
+            allOfTheTime: 6
+
+        # No public code was verified for these items: project-local b2ai codes.
+        assay:
+          populated_from: item
+          value_mappings:
+            lcq_anxious:                {value: {id: "b2ai:leicester_cough_questionnaire.lcq_anxious", label: "In the last 2 weeks, my cough has made me feel anxious"}}
+            lcq_bout:                   {value: {id: "b2ai:leicester_cough_questionnaire.lcq_bout", label: "In the last 2 weeks, how many times a day have you had a coughing bout?"}}
+            lcq_chest_stomach_pains:    {value: {id: "b2ai:leicester_cough_questionnaire.lcq_chest_stomach_pains", label: "In the last 2 weeks, have you had chest or stomach pains as a result of your cough?"}}
+            lcq_embarrassed:            {value: {id: "b2ai:leicester_cough_questionnaire.lcq_embarrassed", label: "How often during the last 2 weeks have you felt embarrassed by your coughing?"}}
+            lcq_energy:                 {value: {id: "b2ai:leicester_cough_questionnaire.lcq_energy", label: "In the last 2 weeks, have you had a lot of energy?"}}
+            lcq_exposure_paint:         {value: {id: "b2ai:leicester_cough_questionnaire.lcq_exposure_paint", label: "In the last 2 weeks, exposure to paint or fumes has made me cough"}}
+            lcq_fed_up:                 {value: {id: "b2ai:leicester_cough_questionnaire.lcq_fed_up", label: "In the last 2 weeks, my cough has made me feel fed up"}}
+            lcq_felt_in_control:        {value: {id: "b2ai:leicester_cough_questionnaire.lcq_felt_in_control", label: "In the last 2 weeks, have you felt in control of your cough?"}}
+            lcq_frustrated:             {value: {id: "b2ai:leicester_cough_questionnaire.lcq_frustrated", label: "In the last 2 weeks, my cough has made me feel frustrated"}}
+            lcq_hoarse_voice:           {value: {id: "b2ai:leicester_cough_questionnaire.lcq_hoarse_voice", label: "In the last 2 weeks, have you suffered from a hoarse voice as a result of your cough?"}}
+            lcq_interfere_job:          {value: {id: "b2ai:leicester_cough_questionnaire.lcq_interfere_job", label: "In the last 2 weeks, my cough has interfered with my job or other daily tasks"}}
+            lcq_interfere_life:         {value: {id: "b2ai:leicester_cough_questionnaire.lcq_interfere_life", label: "In the last 2 weeks, I felt that my cough interfered with the overall enjoyment of my life"}}
+            lcq_interrupt_conversation: {value: {id: "b2ai:leicester_cough_questionnaire.lcq_interrupt_conversation", label: "In the last 2 weeks, my cough has interrupted conversation or telephone calls"}}
+            lcq_other_people:           {value: {id: "b2ai:leicester_cough_questionnaire.lcq_other_people", label: "In the last 2 weeks, have you been concerned that other people think something is wrong with you, because of your cough?"}}
+            lcq_partner:                {value: {id: "b2ai:leicester_cough_questionnaire.lcq_partner", label: "In the last 2 weeks, I feel that my cough has annoyed my partner, family, or friends"}}
+            lcq_serious_illness:        {value: {id: "b2ai:leicester_cough_questionnaire.lcq_serious_illness", label: "In the last 2 weeks, have you worried that your cough may indicate serious illness?"}}
+            lcq_sleep:                  {value: {id: "b2ai:leicester_cough_questionnaire.lcq_sleep", label: "In the last 2 weeks, has your cough disturbed your sleep?"}}
+            lcq_sputum_phlegm:          {value: {id: "b2ai:leicester_cough_questionnaire.lcq_sputum_phlegm", label: "In the last 2 weeks, have you been bothered by sputum (phlegm) production when you cough?"}}
+            lcq_tired:                  {value: {id: "b2ai:leicester_cough_questionnaire.lcq_tired", label: "In the last 2 weeks, have you been tired because of your cough?"}}
+
+        # The gates: the phenotype an answer asserts. Items not listed here assert nothing.
+        # 0-6 frequency scale (0 = None of the time); >=3 is Some of the time or more.
+        phenotype:
+          populated_from: item
+          expression_mappings:
+            lcq_bout:          "{'id': 'HP:0012735', 'label': 'Cough'} if (slot('score') or 0) >= 3 else None"
+            lcq_hoarse_voice:  "{'id': 'HP:0001609', 'label': 'Hoarse voice'} if (slot('score') or 0) >= 3 else None"
+            lcq_sputum_phlegm: "{'id': 'HP:0031245', 'label': 'Productive cough'} if (slot('score') or 0) >= 3 else None"
+
+        # Shown in the packet beside an asserted phenotype.
+        question:
+          populated_from: item
+          value_mappings:
+            lcq_bout:          "How many times a day have you had a coughing bout"
+            lcq_hoarse_voice:  "Hoarse voice as a result of your cough"
+            lcq_sputum_phlegm: "Bothered by sputum (phlegm) production when coughing"
+        rationale:
+          populated_from: item
+          value_mappings:
+            lcq_bout: >-
+              Derived present from self-reported item
+              b2ai:leicester_cough_questionnaire.lcq_bout (How many times a day
+              have you had a coughing bout) [skos:broadMatch HP:0012735 Cough]
+              when answer >=3, confidence 0.8.
+            lcq_hoarse_voice: >-
+              Derived present from self-reported item
+              b2ai:leicester_cough_questionnaire.lcq_hoarse_voice (Hoarse voice as
+              a result of your cough) [skos:exactMatch HP:0001609 Hoarse voice]
+              when answer >=3, confidence 0.95.
+            lcq_sputum_phlegm: >-
+              Derived present from self-reported item
+              b2ai:leicester_cough_questionnaire.lcq_sputum_phlegm (Bothered by
+              sputum (phlegm) production when coughing) [skos:exactMatch
+              HP:0031245 Productive cough] when answer >=3, confidence 0.95.
